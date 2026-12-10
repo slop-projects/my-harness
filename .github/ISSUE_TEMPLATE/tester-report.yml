@@ -1,0 +1,55 @@
+name: Tester report
+description: You tried Orrery. Tell us what worked, what broke, and what confused you.
+title: "Tester report: "
+labels: ["tester"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying Orrery. Short answers are fine. Please remove anything personal
+        (names, file paths, task text) before you paste output.
+  - type: checkboxes
+    id: plans
+    attributes:
+      label: Which plans did you sign in to?
+      options:
+        - label: Claude (Claude Code)
+        - label: ChatGPT (Codex in ChatGPT.app)
+        - label: Gemini (Antigravity CLI)
+  - type: input
+    id: system
+    attributes:
+      label: macOS and Node versions
+      description: Run `sw_vers -productVersion` and `node -v`.
+      placeholder: "macOS 26.1, Node 23.6.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: got-to
+    attributes:
+      label: How far did you get?
+      options:
+        - Couldn't install it
+        - Installed, but `h status` showed problems
+        - Ran a task with `h do`
+        - Used the dashboard
+        - Set up Telegram or the phone dashboard
+        - Used it for a few days
+    validations:
+      required: true
+  - type: textarea
+    id: broke
+    attributes:
+      label: What broke or confused you?
+      description: What you ran, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: status
+    attributes:
+      label: Output of `h status` (optional)
+      render: shell
+  - type: textarea
+    id: liked
+    attributes:
+      label: What worked well, or what would make you keep using it?

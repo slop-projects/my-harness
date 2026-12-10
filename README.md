@@ -345,6 +345,11 @@ Your private things stay out of git (see `.gitignore`): `data/` (Telegram token,
 `harness.config.json` (your vault path) and `memory/` (what it remembers about you). Someone who copies the repo
 signs in to their own Claude Code, Codex and Antigravity, sets up their own Telegram bot, and fills in the two example files.
 
+## Testing it
+
+Tried it? Fill in a [tester report](https://github.com/slop-projects/my-harness/issues/new?template=tester-report.yml),
+even if it's just "the install broke at step 2".
+
 ## License
 
 MIT. See [LICENSE](LICENSE).
