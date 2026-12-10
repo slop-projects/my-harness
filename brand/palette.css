@@ -1,0 +1,29 @@
+/* Orrery palette. Sampled from the inspo board. Drop into any project: <link rel="stylesheet" href="palette.css">.
+   Rule of thumb: graphite for surfaces and text, slate for cool tinted panels, glow for the one lit thing on a page,
+   signal only for state (done, waiting, running, failed). */
+:root {
+  /* Graphite: neutral black to bone */
+  --void: #000000;   --night: #0A0B0C;  --carbon: #121314; --coal: #1A1B1D;  --ash: #26282A;
+  --smoke: #3A3D40;  --iron: #5E6266;   --pewter: #8E9296; --bone: #C9CCCD;  --chalk: #EDEEEE;
+
+  /* Slate: the cool ramp */
+  --abyss: #06141B;  --deep: #11212D;   --harbor: #253745; --steel: #4A5C6A; --fog: #9BA8AB; --mist: #CCD0CF;
+
+  /* Glow: steel-blue light, use sparingly */
+  --ice: #A8C0D8;    --tide: #6090C0;   --current: #1878A8; --trench: #003048;
+
+  /* Signal: state only */
+  --go: #4CC38A;     --wait: #F0C24B;   --info: #78AEF0;   --stop: #F27A5E;  --ember: #7A1E1E;
+
+  /* Roles (dark UI) */
+  --bg: var(--night);
+  --surface: var(--carbon);
+  --raised: var(--coal);
+  --line: rgb(255 255 255 / .08);
+  --line-strong: rgb(255 255 255 / .16);
+  --text: var(--chalk);
+  --text-2: var(--pewter);
+  --text-3: var(--iron);
+  --accent: var(--ice);
+  --on-light: var(--night);
+}

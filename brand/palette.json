@@ -1,0 +1,37 @@
+{
+  "name": "Orrery",
+  "about": "Sampled from the inspo board: mostly black-to-bone neutrals, one cool steel-blue glow, and small status colours. Neutrals carry the design; colour only means something.",
+  "graphite": {
+    "void":    "#000000",
+    "night":   "#0A0B0C",
+    "carbon":  "#121314",
+    "coal":    "#1A1B1D",
+    "ash":     "#26282A",
+    "smoke":   "#3A3D40",
+    "iron":    "#5E6266",
+    "pewter":  "#8E9296",
+    "bone":    "#C9CCCD",
+    "chalk":   "#EDEEEE"
+  },
+  "slate": {
+    "abyss":   "#06141B",
+    "deep":    "#11212D",
+    "harbor":  "#253745",
+    "steel":   "#4A5C6A",
+    "fog":     "#9BA8AB",
+    "mist":    "#CCD0CF"
+  },
+  "glow": {
+    "ice":     "#A8C0D8",
+    "tide":    "#6090C0",
+    "current": "#1878A8",
+    "trench":  "#003048"
+  },
+  "signal": {
+    "go":      "#4CC38A",
+    "wait":    "#F0C24B",
+    "info":    "#78AEF0",
+    "stop":    "#F27A5E",
+    "ember":   "#7A1E1E"
+  }
+}

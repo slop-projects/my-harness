@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery palette</title>
+<link rel="stylesheet" href="palette.css">
+<style>
+  body { margin: 0; background: radial-gradient(120% 80% at 20% -10%, #11212D 0%, var(--night) 55%); color: var(--chalk); font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; min-height: 100vh; }
+  main { max-width: 1080px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { font-weight: 300; font-size: clamp(36px, 6vw, 64px); letter-spacing: -0.035em; margin: 0 0 8px; }
+  .lede { color: var(--pewter); max-width: 60ch; margin: 0 0 48px; }
+  .groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px 28px; }
+  h2 { font-weight: 500; font-size: 17px; margin: 0 0 4px; }
+  .use { color: var(--iron); font-size: 13px; margin: 0 0 18px; }
+  .stack { display: flex; flex-direction: column; }
+  .pill { height: 68px; border-radius: 999px; margin-top: -22px; padding: 12px 22px; display: flex; justify-content: space-between; font-size: 13px; box-shadow: 0 -10px 24px rgb(0 0 0 / .35); cursor: copy; border: 0; font: inherit; text-align: left; }
+  .pill:first-child { margin-top: 0; }
+  .pill span:last-child { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; opacity: .8; }
+  .pill:focus-visible { outline: 2px solid var(--ice); outline-offset: 3px; }
+  .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--chalk); color: var(--night); border-radius: 999px; padding: 8px 16px; font-size: 13px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  footer { margin-top: 56px; color: var(--iron); font-size: 13px; }
+  code { color: var(--bone); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Orrery palette</h1>
+  <p class="lede">Pulled from your inspo board. It's mostly black-to-bone neutrals, with a single cool steel-blue glow and a few small colours for status. Click a swatch to copy its hex.</p>
+  <div class="groups" id="groups"></div>
+  <footer>Files: <code>brand/palette.css</code> (CSS variables) and <code>brand/palette.json</code> (tokens for Figma, Tailwind or anything else).</footer>
+</main>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const G = [
+  ["Graphite", "Surfaces and text. Most of every page.", { void: "#000000", night: "#0A0B0C", carbon: "#121314", coal: "#1A1B1D", ash: "#26282A", smoke: "#3A3D40", iron: "#5E6266", pewter: "#8E9296", bone: "#C9CCCD", chalk: "#EDEEEE" }],
+  ["Slate", "Cool tinted panels and gradients.", { abyss: "#06141B", deep: "#11212D", harbor: "#253745", steel: "#4A5C6A", fog: "#9BA8AB", mist: "#CCD0CF" }],
+  ["Glow", "The one lit thing on a page.", { trench: "#003048", current: "#1878A8", tide: "#6090C0", ice: "#A8C0D8" }],
+  ["Signal", "State only: done, waiting, running, failed.", { go: "#4CC38A", wait: "#F0C24B", info: "#78AEF0", stop: "#F27A5E", ember: "#7A1E1E" }],
+];
+const lum = (h) => { const n = parseInt(h.slice(1), 16); return (0.2126 * (n >> 16) + 0.7152 * (n >> 8 & 255) + 0.0722 * (n & 255)) / 255; };
+document.getElementById("groups").innerHTML = G.map(([name, use, c]) => `<section><h2>${name}</h2><p class="use">${use}</p><div class="stack">${
+  Object.entries(c).map(([k, v]) => `<button class="pill" data-hex="${v}" style="background:${v};color:${lum(v) > .55 ? "#0A0B0C" : "#EDEEEE"}"><span>--${k}</span><span>${v}</span></button>`).join("")}</div></section>`).join("");
+const t = document.getElementById("toast");
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-hex]"); if (!b) return;
+  navigator.clipboard?.writeText(b.dataset.hex); t.textContent = "Copied " + b.dataset.hex; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 1200); });
+</script>
+</body>
+</html>
