@@ -1,0 +1,98 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "src/dashboard.html"
+        ],
+        "createdAt": "2026-12-10T05:29:34.652Z",
+        "reason": "Claude: table cells have 13px 20px padding (verified in browser screenshots); detector can't see the CSS"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "src/dashboard.html"
+        ],
+        "createdAt": "2026-12-10T05:29:34.680Z",
+        "reason": "User asked for slow moving dots on loading skeletons and work cards; stops in calm and reduced-motion modes"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/public/index.html"
+        ],
+        "createdAt": "2026-12-10T05:29:34.708Z",
+        "reason": "Claude: table cells have 13px 20px padding (verified in browser screenshots); detector can't see the CSS"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "web/public/index.html"
+        ],
+        "createdAt": "2026-12-10T05:29:34.737Z",
+        "reason": "User asked for slow moving dots on loading skeletons and work cards; stops in calm and reduced-motion modes"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "src/site/index.html"
+        ],
+        "createdAt": "2026-12-10T05:51:51.251Z",
+        "reason": "Claude: .plans children have 22px vertical padding; detector reads the section, not the rendered rows"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "src/site/index.html"
+        ],
+        "createdAt": "2026-12-10T05:54:54.708Z",
+        "reason": "Claude: static read sees h1 at 16px; site.css sets h1 clamp(38px,5.4vw,72px) and h2 up to 46px, verified in screenshots"
+      },
+      {
+        "rule": "flat-type-hierarchy",
+        "value": "*",
+        "files": [
+          "web/public/index.html"
+        ],
+        "createdAt": "2026-12-10T05:54:54.773Z",
+        "reason": "Claude: static read sees h1 at 16px; site.css sets h1 clamp(38px,5.4vw,72px) and h2 up to 46px, verified in screenshots"
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/public/app/index.html"
+        ],
+        "createdAt": "2026-12-10T05:54:54.836Z",
+        "reason": "Claude: build copy of src/dashboard.html, same verified 13px/20px cell padding"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "web/public/app/index.html"
+        ],
+        "createdAt": "2026-12-10T05:54:54.901Z",
+        "reason": "Build copy of src/dashboard.html: user-requested drifting dots on skeletons and work cards, off in Calm/reduced motion"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "serif\",georgia,serif",
+        "files": [
+          "brand/banner.html"
+        ],
+        "createdAt": "2026-12-10T06:07:51.684Z",
+        "reason": "Banner uses Young Serif (documented); Georgia is only its fallback"
+      }
+    ]
+  }
+}

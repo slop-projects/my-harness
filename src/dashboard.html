@@ -10,7 +10,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Orrery">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0B0C'/%3E%3Cg transform='translate(4 4)'%3E%3Cellipse cx='12' cy='12' rx='10' ry='4.6' transform='rotate(-28 12 12)' fill='none' stroke='%23A8C0D8' stroke-width='1.5' stroke-opacity='.75'/%3E%3Ccircle cx='12' cy='12' r='3.6' fill='%23EDEEEE'/%3E%3Ccircle cx='21' cy='9' r='3.2' fill='%230A0B0C'/%3E%3Ccircle cx='21' cy='9' r='2' fill='%23EDEEEE'/%3E%3Ccircle cx='3' cy='15' r='1.2' fill='%23A8C0D8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Orrery</title>
 <style>
 /* Orrery. Palette from brand/palette.css (copied so the page stays one file). Provider hues are the only extra color. */
@@ -110,8 +112,8 @@ button { -webkit-tap-highlight-color: transparent; }
 @keyframes pageIn { from { opacity: 0; transform: translateY(6px); } }
 .hero { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(8px, 4vh, 40px) 0 0; }
 .orb { display: block; width: 150px; height: 150px; }
-.hello { color: var(--pewter); margin: 10px 0 4px; font-size: 15px; }
-.hero h1 { font: 300 clamp(30px, 4.2vw, 44px)/1.1 var(--display); letter-spacing: -0.03em; margin: 0 0 24px; text-wrap: balance; }
+.hello { color: var(--pewter); }
+.hero h1 { font: 300 clamp(30px, 4.2vw, 44px)/1.1 var(--display); letter-spacing: -0.03em; margin: 14px 0 24px; text-wrap: balance; }
 .compose { --pc: var(--ice); width: min(780px, 100%); text-align: left; background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / .018)); border: 1px solid var(--line-2); border-radius: 26px; padding: 6px; box-shadow: 0 30px 80px -30px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .06); transition: border-color .25s; }
 .compose:focus-within { border-color: color-mix(in oklab, var(--pc) 45%, transparent); }
 .compose[data-p="claude"] { --pc: var(--claude); } .compose[data-p="codex"] { --pc: var(--codex); } .compose[data-p="gemini"] { --pc: var(--gemini); }
@@ -158,7 +160,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .head h2 { font: 400 clamp(26px, 3vw, 32px)/1.1 var(--display); letter-spacing: -0.025em; margin: 0; }
 .head p { color: var(--pewter); margin: 6px 0 0; max-width: 62ch; font-size: 14px; text-wrap: pretty; }
 .head .grow { min-width: 0; }
-.wide { max-width: 1280px; }
+.wide { max-width: 1180px; margin-inline: auto; }
 .panel { background: rgb(18 19 20 / .78); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
 .scroll { max-height: min(66vh, 720px); overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--smoke) transparent; }
 .item { display: grid; grid-template-columns: 1fr auto; gap: 3px 16px; padding: 14px 20px; border-top: 1px solid var(--line); align-items: center; }
@@ -248,7 +250,7 @@ input.field::placeholder { color: var(--iron); }
 .formnote.err { color: var(--stop); } .formnote.ok { color: var(--go); }
 
 /* add-ons and settings */
-.sect { margin-top: 28px; max-width: 980px; }
+.sect { margin-top: 28px; }
 .sect > h3 { font: 500 16px/1.3 var(--sans); margin: 0 0 4px; }
 .sect > p { color: var(--pewter); margin: 0 0 12px; font-size: 14px; max-width: 64ch; text-wrap: pretty; }
 .sugg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
@@ -401,8 +403,7 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms
     <section class="page" data-page="home" aria-labelledby="h-home">
       <div class="hero">
         <canvas class="orb" id="orb" aria-hidden="true"></canvas>
-        <p class="hello" id="hello">Hello</p>
-        <h1 id="h-home"><label for="prompt">What should your agents do?</label></h1>
+        <h1 id="h-home"><label for="prompt"><span class="hello" id="hello">Hello.</span> What should your agents do?</label></h1>
         <form class="compose" id="compose">
           <textarea id="prompt" maxlength="4000" rows="3" placeholder="Research the best laptop under $1,000 and write me a short list"></textarea>
           <div class="bar">
@@ -863,6 +864,7 @@ $("calm").onclick = () => setCalm(!calm);
 // ---------- pages and the dropdown menu ----------
 const PAGES = [["home", "Home", "home"], ["unfinished", "Unfinished", "pause"], ["queue", "Queue", "list"], ["finished", "Finished", "done"], ["drafts", "Drafts", "draft"], ["projects", "Projects", "folder"], ["sessions", "Sessions", "stack"], null, ["money", "Money", "coin"], ["addons", "Add-ons", "plug"], ["settings", "Settings", "gear"]];
 let page = "home";
+const RANGED = new Set(["home", "unfinished", "sessions", "projects"]);
 const pageName = (n) => PAGES.find((p) => p?.[0] === n)?.[1];
 function renderNav() {
   const c = counts();
@@ -873,6 +875,7 @@ function showPage(name) {
   page = name;
   for (const s of document.querySelectorAll("[data-page]")) s.classList.toggle("hidden", s.dataset.page !== name);
   $("whereLabel").textContent = name === "home" ? "" : "/ " + pageName(name);
+  $("range").classList.toggle("hidden", !RANGED.has(name)); // the day range only filters these pages
   renderNav(); closeMenu();
   document.title = name === "home" ? "Orrery" : `${pageName(name)} · Orrery`;
   requestAnimationFrame(() => { placeKnob($("range")); placeKnob($("mperiod")); });
@@ -985,7 +988,7 @@ document.addEventListener("click", (e) => {
 
 // ---------- greeting and elapsed timers ----------
 const hr = new Date().getHours();
-$("hello").textContent = hr < 5 ? "Up late" : hr < 12 ? "Good morning" : hr < 18 ? "Good afternoon" : "Good evening";
+$("hello").textContent = (hr < 5 ? "Up late?" : hr < 12 ? "Good morning." : hr < 18 ? "Good afternoon." : "Good evening.");
 function tickElapsed() {
   for (const w of document.querySelectorAll(".work")) {
     const s = Number(w.dataset.start), el = w.querySelector(".el");

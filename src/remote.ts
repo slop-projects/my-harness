@@ -21,7 +21,7 @@ function keys(c: Conf) {
   const auth = b64u(label("harness-relay-auth"));
   return { auth, enc: label("harness-relay-enc"), authHash: createHash("sha256").update(auth).digest("hex") };
 }
-export const link = (c: Conf) => `${c.url}/#k=${c.key}`;
+export const link = (c: Conf) => `${c.url}/app/#k=${c.key}`;
 
 export function setupRemote(url: string, fresh = false) {
   let u: URL;

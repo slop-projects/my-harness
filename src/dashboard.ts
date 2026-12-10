@@ -170,6 +170,14 @@ export async function runAction(a: Action, origin = "dashboard"): Promise<{ task
   return { error: "unknown action" };
 }
 
+// The logo files the page links to, served from brand/icons.
+const ICON_DIR = join(dirname(PAGE), "..", "brand", "icons");
+const ICONS: Record<string, [string, string]> = {
+  "/favicon.svg": ["logo.svg", "image/svg+xml"],
+  "/favicon-32.png": ["favicon-32.png", "image/png"],
+  "/apple-touch-icon.png": ["apple-touch-icon.png", "image/png"],
+};
+
 export function serveDashboard(port: number) {
   const token = randomBytes(16).toString("hex");
   const tokenBuf = Buffer.from(token);
@@ -187,6 +195,11 @@ export function serveDashboard(port: number) {
       if (req.method === "GET" && url.pathname === "/") {
         res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'" });
         return res.end(readFileSync(PAGE, "utf8").replace("__TOKEN__", token));
+      }
+      const icon = req.method === "GET" && ICONS[url.pathname];
+      if (icon) {
+        res.writeHead(200, { "content-type": icon[1], "cache-control": "max-age=86400" });
+        return res.end(readFileSync(join(ICON_DIR, icon[0])));
       }
       const sent = Buffer.from(String(req.headers["x-harness-token"] ?? ""));
       if (sent.length !== tokenBuf.length || !timingSafeEqual(sent, tokenBuf)) return json(403, { error: "bad token" });

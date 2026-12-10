@@ -1,4 +1,8 @@
+<p align="center"><img src="brand/banner.png" alt="Orrery: one assistant on the AI plans you already pay for. Your Mac in the middle, with Claude, ChatGPT and Gemini in orbit." width="100%"></p>
+
 # Orrery: a personal agent harness for your Mac
+
+**[See how it works on the Orrery home page →](https://orrery-one-beige.vercel.app)**
 
 Orrery is run with one short command, `h`.
 
@@ -86,8 +90,17 @@ stop, or a prompt that never got a reply, and nothing newer has happened in that
 Gemini conversations started from temporary folders are grouped under **Temp folders**.
 
 The dashboard only listens on 127.0.0.1, and its buttons need a token that changes every launch.
-From it you can send a new task (pick a subscription or let it choose), resume unfinished sessions, and read
-answers. Answers to dashboard tasks also arrive on Telegram if you've paired it.
+Tap **Orrery ▾** in the top left to switch pages:
+
+- **Home:** send a task. Tap a subscription to use it; hold it (or tap it again) to pick a model, such as Opus or Sonnet.
+- **Unfinished, Queue, Finished, Drafts:** sessions that stopped, tasks waiting or running, tasks that are done
+  (open one to read the answer), and anything left unfinished for over a month.
+- **Projects** (tap the pencil to rename one) and **Sessions**.
+- **Money:** a ledger you fill in yourself, with money in and out per business.
+- **Add-ons:** teach a new skill and see which connections are set up.
+- **Settings:** background (Night, Snow, Stars, Aurora, Rain, Fireflies), default model per subscription, Calm mode.
+
+Answers to dashboard tasks also arrive on Telegram if you've paired it.
 
 ## Dashboard on your phone (optional, Vercel)
 
@@ -313,6 +326,18 @@ Found a problem? Open an issue, or for anything sensitive contact the owner priv
 - **No transcript when watching:** install `whisper-cpp` and the model above.
 - **WhatsApp says permission denied:** System Settings → Privacy & Security → Full Disk Access → add `node`.
 - **Logs:** `tail -50 data/daemon.log`.
+
+## Updating
+
+Orrery doesn't update itself. To get the latest version:
+
+```bash
+cd ~/my-harness && git pull && h install
+```
+
+`h install` restarts the background service so it runs the new code. Your `data/`, `memory/` and
+`harness.config.json` aren't touched. If you host the phone dashboard on Vercel from your own fork, sync the fork
+on GitHub and Vercel redeploys it.
 
 ## Sharing this
 

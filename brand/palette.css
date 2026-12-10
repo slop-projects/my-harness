@@ -4,7 +4,7 @@
 :root {
   /* Graphite: neutral black to bone */
   --void: #000000;   --night: #0A0B0C;  --carbon: #121314; --coal: #1A1B1D;  --ash: #26282A;
-  --smoke: #3A3D40;  --iron: #5E6266;   --pewter: #8E9296; --bone: #C9CCCD;  --chalk: #EDEEEE;
+  --smoke: #3A3D40;  --iron: #8E9296;   --pewter: #A8ACB0; --bone: #C9CCCD;  --chalk: #EDEEEE;
 
   /* Slate: the cool ramp */
   --abyss: #06141B;  --deep: #11212D;   --harbor: #253745; --steel: #4A5C6A; --fog: #9BA8AB; --mist: #CCD0CF;

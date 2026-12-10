@@ -9,3 +9,8 @@ node_modules/
 .DS_Store
 # Local editor/preview settings
 .claude/
+
+# Impeccable scratch (review screenshots show real dashboard data)
+.impeccable/review/
+.impeccable/hook.cache.json
+.impeccable/questions/

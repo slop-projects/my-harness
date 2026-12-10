@@ -1,0 +1,707 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-10T12:00:00Z",
+  "title": "Design System: Orrery",
+  "extensions": {
+    "colorMeta": {
+      "night": {
+        "role": "neutral",
+        "displayName": "Night",
+        "canonical": "#0A0B0C",
+        "tonalRamp": [
+          "oklch(0.15 0.001 248)",
+          "oklch(0.26 0.002 248)",
+          "oklch(0.38 0.002 248)",
+          "oklch(0.49 0.003 248)",
+          "oklch(0.61 0.003 248)",
+          "oklch(0.72 0.003 248)",
+          "oklch(0.84 0.002 248)",
+          "oklch(0.95 0.002 248)"
+        ]
+      },
+      "void": {
+        "role": "neutral",
+        "displayName": "Void",
+        "canonical": "#000000",
+        "tonalRamp": [
+          "oklch(0.15 0.000 0)",
+          "oklch(0.26 0.000 0)",
+          "oklch(0.38 0.000 0)",
+          "oklch(0.49 0.000 0)",
+          "oklch(0.61 0.000 0)",
+          "oklch(0.72 0.000 0)",
+          "oklch(0.84 0.000 0)",
+          "oklch(0.95 0.000 0)"
+        ]
+      },
+      "terminal-black": {
+        "role": "neutral",
+        "displayName": "Terminal Black",
+        "canonical": "#050606",
+        "tonalRamp": [
+          "oklch(0.15 0.001 197)",
+          "oklch(0.26 0.002 197)",
+          "oklch(0.38 0.002 197)",
+          "oklch(0.49 0.003 197)",
+          "oklch(0.61 0.003 197)",
+          "oklch(0.72 0.003 197)",
+          "oklch(0.84 0.002 197)",
+          "oklch(0.95 0.001 197)"
+        ]
+      },
+      "carbon": {
+        "role": "neutral",
+        "displayName": "Carbon",
+        "canonical": "#121314",
+        "tonalRamp": [
+          "oklch(0.15 0.001 248)",
+          "oklch(0.26 0.002 248)",
+          "oklch(0.38 0.002 248)",
+          "oklch(0.49 0.003 248)",
+          "oklch(0.61 0.003 248)",
+          "oklch(0.72 0.003 248)",
+          "oklch(0.84 0.002 248)",
+          "oklch(0.95 0.002 248)"
+        ]
+      },
+      "coal": {
+        "role": "neutral",
+        "displayName": "Coal",
+        "canonical": "#1A1B1D",
+        "tonalRamp": [
+          "oklch(0.15 0.001 264)",
+          "oklch(0.26 0.003 264)",
+          "oklch(0.38 0.004 264)",
+          "oklch(0.49 0.004 264)",
+          "oklch(0.61 0.004 264)",
+          "oklch(0.72 0.004 264)",
+          "oklch(0.84 0.004 264)",
+          "oklch(0.95 0.002 264)"
+        ]
+      },
+      "ash": {
+        "role": "neutral",
+        "displayName": "Ash",
+        "canonical": "#26282A",
+        "tonalRamp": [
+          "oklch(0.15 0.002 248)",
+          "oklch(0.26 0.003 248)",
+          "oklch(0.38 0.004 248)",
+          "oklch(0.49 0.005 248)",
+          "oklch(0.61 0.005 248)",
+          "oklch(0.72 0.005 248)",
+          "oklch(0.84 0.004 248)",
+          "oklch(0.95 0.003 248)"
+        ]
+      },
+      "smoke": {
+        "role": "neutral",
+        "displayName": "Smoke",
+        "canonical": "#3A3D40",
+        "tonalRamp": [
+          "oklch(0.15 0.002 248)",
+          "oklch(0.26 0.004 248)",
+          "oklch(0.38 0.006 248)",
+          "oklch(0.49 0.007 248)",
+          "oklch(0.61 0.007 248)",
+          "oklch(0.72 0.007 248)",
+          "oklch(0.84 0.006 248)",
+          "oklch(0.95 0.004 248)"
+        ]
+      },
+      "iron": {
+        "role": "neutral",
+        "displayName": "Iron",
+        "canonical": "#8E9296",
+        "tonalRamp": [
+          "oklch(0.15 0.003 248)",
+          "oklch(0.26 0.005 248)",
+          "oklch(0.38 0.007 248)",
+          "oklch(0.49 0.008 248)",
+          "oklch(0.61 0.008 248)",
+          "oklch(0.72 0.008 248)",
+          "oklch(0.84 0.006 248)",
+          "oklch(0.95 0.004 248)"
+        ]
+      },
+      "pewter": {
+        "role": "neutral",
+        "displayName": "Pewter",
+        "canonical": "#A8ACB0",
+        "tonalRamp": [
+          "oklch(0.15 0.003 248)",
+          "oklch(0.26 0.005 248)",
+          "oklch(0.38 0.006 248)",
+          "oklch(0.49 0.007 248)",
+          "oklch(0.61 0.007 248)",
+          "oklch(0.72 0.007 248)",
+          "oklch(0.84 0.006 248)",
+          "oklch(0.95 0.004 248)"
+        ]
+      },
+      "bone": {
+        "role": "neutral",
+        "displayName": "Bone",
+        "canonical": "#C9CCCD",
+        "tonalRamp": [
+          "oklch(0.15 0.001 220)",
+          "oklch(0.26 0.002 220)",
+          "oklch(0.38 0.003 220)",
+          "oklch(0.49 0.004 220)",
+          "oklch(0.61 0.004 220)",
+          "oklch(0.72 0.004 220)",
+          "oklch(0.84 0.003 220)",
+          "oklch(0.95 0.002 220)"
+        ]
+      },
+      "chalk": {
+        "role": "neutral",
+        "displayName": "Chalk",
+        "canonical": "#EDEEEE",
+        "tonalRamp": [
+          "oklch(0.15 0.000 197)",
+          "oklch(0.26 0.001 197)",
+          "oklch(0.38 0.001 197)",
+          "oklch(0.49 0.001 197)",
+          "oklch(0.61 0.001 197)",
+          "oklch(0.72 0.001 197)",
+          "oklch(0.84 0.001 197)",
+          "oklch(0.95 0.001 197)"
+        ]
+      },
+      "deep": {
+        "role": "tertiary",
+        "displayName": "Deep Slate",
+        "canonical": "#11212D",
+        "tonalRamp": [
+          "oklch(0.15 0.011 242)",
+          "oklch(0.26 0.020 242)",
+          "oklch(0.38 0.028 242)",
+          "oklch(0.49 0.032 242)",
+          "oklch(0.61 0.032 242)",
+          "oklch(0.72 0.032 242)",
+          "oklch(0.84 0.027 242)",
+          "oklch(0.95 0.019 242)"
+        ]
+      },
+      "harbor": {
+        "role": "tertiary",
+        "displayName": "Harbor Slate",
+        "canonical": "#253745",
+        "tonalRamp": [
+          "oklch(0.15 0.012 242)",
+          "oklch(0.26 0.021 242)",
+          "oklch(0.38 0.030 242)",
+          "oklch(0.49 0.034 242)",
+          "oklch(0.61 0.034 242)",
+          "oklch(0.72 0.034 242)",
+          "oklch(0.84 0.029 242)",
+          "oklch(0.95 0.020 242)"
+        ]
+      },
+      "ice": {
+        "role": "primary",
+        "displayName": "Ice",
+        "canonical": "#A8C0D8",
+        "tonalRamp": [
+          "oklch(0.15 0.015 248)",
+          "oklch(0.26 0.027 248)",
+          "oklch(0.38 0.038 248)",
+          "oklch(0.49 0.043 248)",
+          "oklch(0.61 0.043 248)",
+          "oklch(0.72 0.043 248)",
+          "oklch(0.84 0.037 248)",
+          "oklch(0.95 0.025 248)"
+        ]
+      },
+      "tide": {
+        "role": "tertiary",
+        "displayName": "Tide",
+        "canonical": "#6090C0",
+        "tonalRamp": [
+          "oklch(0.15 0.031 249)",
+          "oklch(0.26 0.055 249)",
+          "oklch(0.38 0.079 249)",
+          "oklch(0.49 0.089 249)",
+          "oklch(0.61 0.089 249)",
+          "oklch(0.72 0.089 249)",
+          "oklch(0.84 0.076 249)",
+          "oklch(0.95 0.052 249)"
+        ]
+      },
+      "current": {
+        "role": "tertiary",
+        "displayName": "Current",
+        "canonical": "#1878A8",
+        "tonalRamp": [
+          "oklch(0.15 0.039 237)",
+          "oklch(0.26 0.069 237)",
+          "oklch(0.38 0.098 237)",
+          "oklch(0.49 0.111 237)",
+          "oklch(0.61 0.111 237)",
+          "oklch(0.72 0.111 237)",
+          "oklch(0.84 0.095 237)",
+          "oklch(0.95 0.065 237)"
+        ]
+      },
+      "go": {
+        "role": "signal",
+        "displayName": "Go",
+        "canonical": "#4CC38A",
+        "tonalRamp": [
+          "oklch(0.15 0.048 159)",
+          "oklch(0.26 0.084 159)",
+          "oklch(0.38 0.120 159)",
+          "oklch(0.49 0.136 159)",
+          "oklch(0.61 0.136 159)",
+          "oklch(0.72 0.136 159)",
+          "oklch(0.84 0.116 159)",
+          "oklch(0.95 0.079 159)"
+        ]
+      },
+      "wait": {
+        "role": "signal",
+        "displayName": "Wait",
+        "canonical": "#F0C24B",
+        "tonalRamp": [
+          "oklch(0.15 0.050 87)",
+          "oklch(0.26 0.088 87)",
+          "oklch(0.38 0.126 87)",
+          "oklch(0.49 0.143 87)",
+          "oklch(0.61 0.143 87)",
+          "oklch(0.72 0.143 87)",
+          "oklch(0.84 0.121 87)",
+          "oklch(0.95 0.083 87)"
+        ]
+      },
+      "info": {
+        "role": "signal",
+        "displayName": "Info",
+        "canonical": "#78AEF0",
+        "tonalRamp": [
+          "oklch(0.15 0.039 254)",
+          "oklch(0.26 0.069 254)",
+          "oklch(0.38 0.099 254)",
+          "oklch(0.49 0.112 254)",
+          "oklch(0.61 0.112 254)",
+          "oklch(0.72 0.112 254)",
+          "oklch(0.84 0.095 254)",
+          "oklch(0.95 0.065 254)"
+        ]
+      },
+      "stop": {
+        "role": "signal",
+        "displayName": "Stop",
+        "canonical": "#F27A5E",
+        "tonalRamp": [
+          "oklch(0.15 0.054 34)",
+          "oklch(0.26 0.095 34)",
+          "oklch(0.38 0.136 34)",
+          "oklch(0.49 0.154 34)",
+          "oklch(0.61 0.154 34)",
+          "oklch(0.72 0.154 34)",
+          "oklch(0.84 0.131 34)",
+          "oklch(0.95 0.090 34)"
+        ]
+      },
+      "claude": {
+        "role": "secondary",
+        "displayName": "Claude Amber",
+        "canonical": "oklch(0.74 0.12 50)",
+        "tonalRamp": [
+          "oklch(0.15 0.042 50)",
+          "oklch(0.26 0.074 50)",
+          "oklch(0.38 0.106 50)",
+          "oklch(0.49 0.120 50)",
+          "oklch(0.61 0.120 50)",
+          "oklch(0.72 0.120 50)",
+          "oklch(0.84 0.102 50)",
+          "oklch(0.95 0.070 50)"
+        ]
+      },
+      "codex": {
+        "role": "secondary",
+        "displayName": "ChatGPT Mint",
+        "canonical": "oklch(0.8 0.11 168)",
+        "tonalRamp": [
+          "oklch(0.15 0.038 168)",
+          "oklch(0.26 0.068 168)",
+          "oklch(0.38 0.097 168)",
+          "oklch(0.49 0.110 168)",
+          "oklch(0.61 0.110 168)",
+          "oklch(0.72 0.110 168)",
+          "oklch(0.84 0.093 168)",
+          "oklch(0.95 0.064 168)"
+        ]
+      },
+      "gemini": {
+        "role": "secondary",
+        "displayName": "Gemini Violet",
+        "canonical": "oklch(0.74 0.12 275)",
+        "tonalRamp": [
+          "oklch(0.15 0.042 275)",
+          "oklch(0.26 0.074 275)",
+          "oklch(0.38 0.106 275)",
+          "oklch(0.49 0.120 275)",
+          "oklch(0.61 0.120 275)",
+          "oklch(0.72 0.120 275)",
+          "oklch(0.84 0.102 275)",
+          "oklch(0.95 0.070 275)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Line",
+        "canonical": "rgb(255 255 255 / .08)",
+        "tonalRamp": [
+          "rgb(255 255 255 / .03)",
+          "rgb(255 255 255 / .05)",
+          "rgb(255 255 255 / .07)",
+          "rgb(255 255 255 / .09)",
+          "rgb(255 255 255 / .12)",
+          "rgb(255 255 255 / .16)",
+          "rgb(255 255 255 / .24)",
+          "rgb(255 255 255 / .32)"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Line Strong",
+        "canonical": "rgb(255 255 255 / .14)",
+        "tonalRamp": [
+          "rgb(255 255 255 / .03)",
+          "rgb(255 255 255 / .05)",
+          "rgb(255 255 255 / .07)",
+          "rgb(255 255 255 / .09)",
+          "rgb(255 255 255 / .12)",
+          "rgb(255 255 255 / .16)",
+          "rgb(255 255 255 / .24)",
+          "rgb(255 255 255 / .32)"
+        ]
+      },
+      "fill": {
+        "role": "neutral",
+        "displayName": "Fill",
+        "canonical": "rgb(255 255 255 / .035)",
+        "tonalRamp": [
+          "rgb(255 255 255 / .03)",
+          "rgb(255 255 255 / .05)",
+          "rgb(255 255 255 / .07)",
+          "rgb(255 255 255 / .09)",
+          "rgb(255 255 255 / .12)",
+          "rgb(255 255 255 / .16)",
+          "rgb(255 255 255 / .24)",
+          "rgb(255 255 255 / .32)"
+        ]
+      },
+      "fill-strong": {
+        "role": "neutral",
+        "displayName": "Fill Strong",
+        "canonical": "rgb(255 255 255 / .07)",
+        "tonalRamp": [
+          "rgb(255 255 255 / .03)",
+          "rgb(255 255 255 / .05)",
+          "rgb(255 255 255 / .07)",
+          "rgb(255 255 255 / .09)",
+          "rgb(255 255 255 / .12)",
+          "rgb(255 255 255 / .16)",
+          "rgb(255 255 255 / .24)",
+          "rgb(255 255 255 / .32)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Home-page h1 only. Young Serif, self-hosted."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Home-page section h2s."
+      },
+      "headline-product": {
+        "displayName": "Headline, product",
+        "purpose": "Dashboard Home greeting h1 and lock screen, system display stack at light weight."
+      },
+      "title-page": {
+        "displayName": "Page title",
+        "purpose": "Dashboard inner-page headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Timeline beats; dashboard section h3s run 500/16px."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Brand-register running text, 16px/1.55."
+      },
+      "body-product": {
+        "displayName": "Body, product",
+        "purpose": "Dashboard base text, 15px/1.5."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Statuses, sublines, table heads, pill text, sentence case."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Terminal, install commands, paths, elapsed timers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "fragment-drop",
+        "value": "0 18px 40px -24px rgb(0 0 0 / .9)",
+        "purpose": "Timeline fragments on the home page."
+      },
+      {
+        "name": "device-drop",
+        "value": "0 40px 80px -40px rgb(0 0 0 / .9)",
+        "purpose": "Terminal and phone frames."
+      },
+      {
+        "name": "composer-lift",
+        "value": "0 30px 80px -30px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .06)",
+        "purpose": "Dashboard task composer."
+      },
+      {
+        "name": "overlay",
+        "value": "0 24px 60px -12px rgb(0 0 0 / .7)",
+        "purpose": "Page menu and model sheet, with backdrop-filter: blur(20px) saturate(1.3)."
+      },
+      {
+        "name": "toast",
+        "value": "0 18px 40px -10px rgb(0 0 0 / .7)",
+        "purpose": "Status toast, with backdrop-filter: blur(16px)."
+      },
+      {
+        "name": "knob-inset",
+        "value": "inset 0 1px 0 rgb(255 255 255 / .08)",
+        "purpose": "Segmented-control knob highlight."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.22, 1, .36, 1)",
+        "purpose": "The one easing curve: presses, knobs, menus, page entry, feed items, travelling particles."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(.97) over 150ms",
+        "purpose": "Active state on pills and buttons (send uses .93)."
+      },
+      {
+        "name": "state-fade",
+        "value": "180-200ms on background, border-color, color",
+        "purpose": "Hover and selection changes."
+      },
+      {
+        "name": "knob-slide",
+        "value": "420ms ease-out on transform and width",
+        "purpose": "Segmented-control knob."
+      },
+      {
+        "name": "menu-in",
+        "value": "220ms ease-out, from translateY(-6px) scale(.97) and opacity 0",
+        "purpose": "Menu and sheet entry."
+      },
+      {
+        "name": "page-in",
+        "value": "280ms ease-out, from translateY(6px) and opacity 0",
+        "purpose": "Dashboard page change."
+      },
+      {
+        "name": "feed-in",
+        "value": "500ms ease-out, from translateY(8px), blur(4px), opacity 0",
+        "purpose": "Orrery feed pills."
+      },
+      {
+        "name": "spin",
+        "value": "1.4s linear infinite",
+        "purpose": "Running status icon."
+      },
+      {
+        "name": "reduced",
+        "value": "all animation and transition durations .01ms",
+        "purpose": "prefers-reduced-motion and the dashboard Calm mode (html.calm)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "money-stack",
+        "value": "860px"
+      },
+      {
+        "name": "brand-stack",
+        "value": "920px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Chalk pill for the one main action on a screen (Install, Unlock).",
+      "html": "<a class=\"ds-pill ds-solid\" href=\"#\">Install</a>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 20px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;white-space:nowrap;transition:background .2s,color .2s,border-color .2s,transform .15s var(--out)}.ds-pill:active{transform:scale(.97)}.ds-pill:focus-visible{outline:2px solid var(--ice);outline-offset:3px}.ds-solid{background:var(--chalk);color:var(--night)}.ds-solid:hover{background:#fff}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary pill beside the primary (Open dashboard).",
+      "html": "<a class=\"ds-pill ds-ghost\" href=\"#\">Open dashboard</a>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 20px;border-radius:999px;font:500 15px/1 var(--sans);text-decoration:none;transition:background .2s,border-color .2s,transform .15s var(--out)}.ds-pill:active{transform:scale(.97)}.ds-pill:focus-visible{outline:2px solid var(--ice);outline-offset:3px}.ds-ghost{border:1px solid var(--line-2);color:var(--chalk);background:transparent}.ds-ghost:hover{background:rgb(255 255 255 / .06);border-color:rgb(255 255 255 / .24)}"
+    },
+    {
+      "name": "Product Button",
+      "kind": "button",
+      "refersTo": "button-product",
+      "description": "Small outlined dashboard action that inverts to chalk on hover.",
+      "html": "<button class=\"ds-btn\" type=\"button\">Resume</button>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-btn{appearance:none;display:inline-flex;align-items:center;gap:6px;background:transparent;border:1px solid var(--line-2);color:var(--chalk);border-radius:999px;padding:6px 14px;font:13px var(--sans);cursor:pointer;transition:background .18s,border-color .18s,color .18s}.ds-btn:hover{background:var(--chalk);color:var(--night);border-color:var(--chalk)}.ds-btn:focus-visible{outline:2px solid var(--ice);outline-offset:2px}"
+    },
+    {
+      "name": "Model Pills",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Provider picker; data-p sets --pc, selected pill takes a 16% tint and 42% border of its hue.",
+      "html": "<div class=\"ds-models\" role=\"radiogroup\"><button class=\"ds-mp\" data-p=\"claude\" role=\"radio\" aria-checked=\"true\"><i></i>Claude <span>Opus</span></button><button class=\"ds-mp\" data-p=\"codex\" role=\"radio\" aria-checked=\"false\"><i></i>ChatGPT</button><button class=\"ds-mp\" data-p=\"gemini\" role=\"radio\" aria-checked=\"false\"><i></i>Gemini</button></div>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-models{display:flex;gap:6px;flex-wrap:wrap}.ds-mp{--pc:var(--ice);appearance:none;display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;border-radius:999px;padding:7px 13px 7px 10px;background:transparent;cursor:pointer;font:13.5px var(--sans);color:var(--pewter);transition:color .18s,background .18s,border-color .18s,transform .15s var(--out)}.ds-mp[data-p=claude]{--pc:var(--claude)}.ds-mp[data-p=codex]{--pc:var(--codex)}.ds-mp[data-p=gemini]{--pc:var(--gemini)}.ds-mp i{width:9px;height:9px;border-radius:50%;background:var(--pc)}.ds-mp span{font-size:12.5px;color:color-mix(in oklab,var(--pc) 70%,var(--chalk))}.ds-mp:hover{color:var(--bone);background:var(--fill)}.ds-mp:active{transform:scale(.97)}.ds-mp:focus-visible{outline:2px solid var(--ice);outline-offset:2px}.ds-mp[aria-checked=true]{color:var(--chalk);background:color-mix(in oklab,var(--pc) 16%,transparent);border-color:color-mix(in oklab,var(--pc) 42%,transparent)}"
+    },
+    {
+      "name": "Glance Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Count-plus-label pill linking to a dashboard page.",
+      "html": "<a class=\"ds-chip\" href=\"#\"><b>3</b> in the queue</a>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--fill);color:var(--bone);text-decoration:none;font:13.5px var(--sans);transition:background .18s,border-color .18s}.ds-chip b{font-weight:600;color:var(--chalk);font-variant-numeric:tabular-nums}.ds-chip:hover{background:var(--fill-2);border-color:var(--line-2)}.ds-chip:focus-visible{outline:2px solid var(--ice);outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Recessed field on panels; ice border on focus.",
+      "html": "<input class=\"ds-field\" placeholder=\"Amount\">",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-field{width:260px;min-height:40px;padding:8px 12px;border-radius:12px;border:1px solid var(--line-2);background:rgb(0 0 0 / .35);color:var(--chalk);font:15px var(--sans);outline:none;transition:border-color .18s}.ds-field::placeholder{color:var(--iron)}.ds-field:focus{border-color:rgb(168 192 216 / .5)}"
+    },
+    {
+      "name": "Page Menu",
+      "kind": "nav",
+      "refersTo": "menu",
+      "description": "Logo button opens a frosted list of pages; current page is ash with an ice icon.",
+      "html": "<nav class=\"ds-menu\"><a href=\"#\" aria-current=\"page\"><i></i>Home</a><a href=\"#\"><i></i>Queue<span>3</span></a><a href=\"#\"><i></i>Finished<span>12</span></a><hr><a href=\"#\"><i></i>Settings</a></nav>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-menu{width:280px;padding:6px;border-radius:18px;background:rgb(22 23 25 / .94);border:1px solid var(--line-2);box-shadow:0 24px 60px -12px rgb(0 0 0 / .7);backdrop-filter:blur(20px) saturate(1.3);font-family:var(--sans)}.ds-menu a{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:11px;color:var(--bone);text-decoration:none;font-size:14.5px}.ds-menu a i{width:14px;height:14px;border-radius:4px;border:1.6px solid var(--pewter)}.ds-menu a:hover,.ds-menu a:focus-visible{background:var(--fill-2);color:var(--chalk);outline:none}.ds-menu a[aria-current=page]{background:var(--ash);color:var(--chalk)}.ds-menu a[aria-current=page] i{border-color:var(--ice)}.ds-menu span{margin-left:auto;font-size:12.5px;color:var(--iron);font-variant-numeric:tabular-nums}.ds-menu hr{border:0;border-top:1px solid var(--line);margin:6px 8px}"
+    },
+    {
+      "name": "Brand Nav",
+      "kind": "nav",
+      "refersTo": "button-ghost",
+      "description": "Home-page sticky nav: logo and wordmark left, pewter links and a small pill right.",
+      "html": "<header class=\"ds-nav\"><a class=\"ds-brand\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\" fill=\"none\" aria-hidden=\"true\"><ellipse cx=\"12\" cy=\"12\" rx=\"10\" ry=\"4.6\" transform=\"rotate(-28 12 12)\" stroke=\"#A8C0D8\" stroke-opacity=\".8\" stroke-width=\"1.3\"/><circle cx=\"12\" cy=\"12\" r=\"3.6\" fill=\"#EDEEEE\"/><circle cx=\"21\" cy=\"9\" r=\"2\" fill=\"#EDEEEE\"/><circle cx=\"3\" cy=\"15\" r=\"1.15\" fill=\"#A8C0D8\"/></svg>Orrery</a><nav><a href=\"#\">How it works</a><a href=\"#\">Install</a><a class=\"ds-np\" href=\"#\">Open dashboard</a></nav></header>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-nav{display:flex;align-items:center;gap:16px;padding:12px 20px;background:linear-gradient(var(--night) 60%,rgb(10 11 12 / 0));font-family:var(--sans)}.ds-brand{display:inline-flex;align-items:center;gap:9px;color:var(--chalk);text-decoration:none;font:600 17px/1 var(--sans);letter-spacing:-.01em}.ds-nav nav{margin-left:auto;display:flex;align-items:center;gap:22px}.ds-nav nav a{color:var(--pewter);text-decoration:none;font-size:14.5px}.ds-nav nav a:hover{color:var(--chalk)}.ds-nav a:focus-visible{outline:2px solid var(--ice);outline-offset:3px;border-radius:6px}.ds-nav .ds-np{display:inline-flex;align-items:center;min-height:38px;padding:8px 16px;border-radius:999px;border:1px solid var(--line-2);color:var(--chalk);font-size:14px}.ds-nav .ds-np:hover{background:rgb(255 255 255 / .06)}"
+    },
+    {
+      "name": "Task Row",
+      "kind": "card",
+      "refersTo": "list-row",
+      "description": "Panel of rows: title, subline, and an icon-led status at the side.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-item\"><span class=\"ds-t\">Fix the double jump</span><span class=\"ds-sub\">ChatGPT · 4 min ago</span><span class=\"ds-st ds-run\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\"><path d=\"M8 2a6 6 0 1 1-6 6\"/></svg>Running</span></div><div class=\"ds-item\"><span class=\"ds-t\">Cut the Short from today's stream</span><span class=\"ds-sub\">Claude · waiting for 4:00 pm</span><span class=\"ds-st ds-wait\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"m5.4 8.2 1.8 1.8 3.4-3.6\"/></svg>Usage limit</span></div><div class=\"ds-item\"><span class=\"ds-t\">Summarise the launch video</span><span class=\"ds-sub\">Gemini · 9:12 am</span><span class=\"ds-st ds-ok\"><svg viewBox=\"0 0 16 16\" width=\"15\" height=\"15\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"8\" cy=\"8\" r=\"6\"/><path d=\"m5.4 8.2 1.8 1.8 3.4-3.6\"/></svg>Done</span></div></div>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-panel{width:520px;background:rgb(18 19 20 / .78);border:1px solid var(--line);border-radius:20px;overflow:hidden;font:15px/1.5 var(--sans);color:var(--chalk)}.ds-item{display:grid;grid-template-columns:1fr auto;gap:3px 16px;padding:14px 20px;border-top:1px solid var(--line);align-items:center}.ds-item:first-child{border-top:0}.ds-t{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ds-sub{color:var(--iron);font-size:13px;grid-column:1}.ds-st{grid-row:1/span 2;grid-column:2;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--pewter)}.ds-run svg{color:var(--info);animation:ds-spin 1.4s linear infinite}.ds-wait svg{color:var(--wait)}.ds-ok svg{color:var(--go)}@keyframes ds-spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.ds-run svg{animation:none}}"
+    },
+    {
+      "name": "Composer",
+      "kind": "custom",
+      "refersTo": "composer",
+      "description": "Dashboard task box: soft gradient container, provider-tinted focus border, chalk send circle.",
+      "html": "<div class=\"ds-compose\" data-p=\"claude\"><textarea placeholder=\"What should Orrery do?\"></textarea><div class=\"ds-bar\"><span class=\"ds-hint\">Claude · Opus</span><button class=\"ds-send\" aria-label=\"Send\"><svg viewBox=\"0 0 16 16\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 13V3M3.5 7.5 8 3l4.5 4.5\"/></svg></button></div></div>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-compose{--pc:var(--claude);width:560px;background:linear-gradient(180deg,rgb(255 255 255 / .05),rgb(255 255 255 / .018));border:1px solid var(--line-2);border-radius:26px;padding:6px;box-shadow:0 30px 80px -30px rgb(0 0 0 / .8),inset 0 1px 0 rgb(255 255 255 / .06);transition:border-color .25s;font-family:var(--sans)}.ds-compose:focus-within{border-color:color-mix(in oklab,var(--pc) 45%,transparent)}.ds-compose textarea{display:block;width:100%;box-sizing:border-box;min-height:92px;resize:none;border:0;background:transparent;padding:14px 16px 6px;color:var(--chalk);font:16px/1.5 var(--sans);outline:none}.ds-compose textarea::placeholder{color:var(--iron)}.ds-bar{display:flex;align-items:center;gap:8px;padding:6px}.ds-hint{flex:1;color:color-mix(in oklab,var(--pc) 70%,var(--chalk));font-size:13px;padding-left:10px}.ds-send{width:42px;height:42px;border-radius:50%;border:0;background:color-mix(in oklab,var(--pc) 55%,var(--chalk));color:var(--night);display:grid;place-items:center;cursor:pointer;transition:transform .15s var(--out)}.ds-send:active{transform:scale(.93)}.ds-send:focus-visible{outline:2px solid var(--ice);outline-offset:2px}"
+    },
+    {
+      "name": "Timeline Fragment",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Home-page 'day' beat: time, serifless beat copy, and a provider-edged dashboard fragment on the ice rail.",
+      "html": "<div class=\"ds-tl\"><time>9:40</time><div class=\"ds-beat\"><h3>A real coding job goes to Claude</h3><p>Orrery picks the plan that fits and starts working.</p></div><div class=\"ds-frag\" data-p=\"claude\"><b>Add save slots to the platformer</b><small>Claude · Opus</small></div></div>",
+      "css": ":host{--night:#0A0B0C;--carbon:#121314;--coal:#1A1B1D;--ash:#26282A;--smoke:#3A3D40;--iron:#8E9296;--pewter:#A8ACB0;--bone:#C9CCCD;--chalk:#EDEEEE;--ice:#A8C0D8;--go:#4CC38A;--wait:#F0C24B;--info:#78AEF0;--stop:#F27A5E;--claude:oklch(0.74 0.12 50);--codex:oklch(0.80 0.11 168);--gemini:oklch(0.74 0.12 275);--line:rgb(255 255 255 / .08);--line-2:rgb(255 255 255 / .14);--fill:rgb(255 255 255 / .035);--fill-2:rgb(255 255 255 / .07);--out:cubic-bezier(.22,1,.36,1);--sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',system-ui,sans-serif;--serif:'Young Serif','Iowan Old Style',Georgia,serif;--mono:ui-monospace,'SF Mono',Menlo,monospace;}.ds-tl{position:relative;display:grid;grid-template-columns:70px 1fr 1fr;gap:0 28px;width:680px;font:16px/1.55 var(--sans);color:var(--chalk)}.ds-tl::before{content:'';position:absolute;left:70px;top:0;bottom:0;width:1px;background:var(--ice)}.ds-tl time{font:500 14px/1.6 var(--sans);color:var(--pewter);font-variant-numeric:tabular-nums}.ds-beat{padding-left:24px}.ds-beat h3{margin:0 0 6px;font-size:19px;font-weight:600;letter-spacing:-.01em}.ds-beat p{margin:0;color:var(--pewter);font-size:15px}.ds-frag{--pc:var(--claude);padding:14px 16px;border-radius:16px;background:var(--carbon);border:1px solid color-mix(in oklab,var(--pc) 28%,var(--line));box-shadow:0 18px 40px -24px rgb(0 0 0 / .9)}.ds-frag b{display:block;font-weight:500;font-size:14.5px}.ds-frag small{display:block;margin-top:3px;color:var(--iron);font-size:13px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Working Orrery",
+    "overview": "Orrery is a small brass-and-glass machine seen at night: a lit sun (your Mac) at the centre, three provider planets on tilted slate orbits, and tasks travelling between them. The system is graphite ground, chalk type and one cool steel-blue light; colour beyond that is reserved for the three planets and for state. Everything that moves is the machine working, never decoration for its own sake.\n\nTwo registers share one palette. The brand register (the public home page) is editorial: Young Serif display, generous section rhythm, a live canvas orrery as the hero, one vertical timeline rail, a terminal and a phone. The product register (the dashboard at /app) is a calm native-feeling instrument: system type, translucent graphite panels over a chosen sky background, pill controls, dense list rows. Both are dark-only (color-scheme: dark).\n\nThe build ships under a strict CSP (default-src 'none'; script-src 'self'; style-src 'self') with no build-time dependencies. That is a design constraint as much as a security one: no inline style=\"\", no inline script, no web-font CDNs, no icon fonts. Dynamic visuals are canvas or CSS custom properties set through CSSOM (el.style.setProperty(\"--fill\", ...)).",
+    "keyCharacteristics": [
+      "Graphite near-black ground (#0A0B0C) with chalk text and a single cool accent (ice).",
+      "Provider identity carried by three equal-lightness OKLCH hues: Claude amber, ChatGPT mint, Gemini violet.",
+      "Pills everywhere a thing is pressed; soft, large radii on containers; hairline white-alpha borders.",
+      "Young Serif is the only display voice on brand surfaces; system UI type in the product.",
+      "Motion is mechanical and purposeful (orbiting, travelling, filling a rail) and stops fully under reduced motion or Calm mode.",
+      "All demo imagery on public pages is invented data."
+    ],
+    "rules": [
+      {
+        "name": "The One Light Rule",
+        "body": "Ice is the only accent that is not a provider or a state. If something is lit and it is not a planet or a status, it is ice.",
+        "section": "colors"
+      },
+      {
+        "name": "The Planets Are Equals Rule",
+        "body": "The three provider hues share lightness and chroma (L 0.74 to 0.80, C 0.11 to 0.12). Never brighten one provider to make it the hero; prominence comes from state (awake vs resting), not hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal Is State Rule",
+        "body": "Go, wait, info and stop mark status, money direction, or destructive intent only. A resting provider shows wait text, not a red planet.",
+        "section": "colors"
+      },
+      {
+        "name": "The Alpha Line Rule",
+        "body": "Borders and dividers are white at 7 to 16% alpha so they sit correctly over any sky background.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Serif Rule",
+        "body": "Young Serif is used at display and headline sizes on brand surfaces and nowhere else: never for body, labels, buttons, or numbers.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Every count, time, amount and elapsed timer sets font-variant-numeric: tabular-nums.",
+        "section": "typography"
+      },
+      {
+        "name": "The Full-Width Bar Rule",
+        "body": "The dashboard top bar runs edge to edge while content is a centred 1180px column. Do not \"fix\" this by boxing the bar into the grid.",
+        "section": "layout"
+      },
+      {
+        "name": "The Frost Is For Floating Rule",
+        "body": "Backdrop blur belongs only to things that float above the page (menu, sheet, toast). Resting panels are translucent graphite without blur, and the brand register uses no glass.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep every surface on night (#0A0B0C) with chalk text, and let ice be the single accent.",
+      "Do colour providers only through data-p and --pc with the three OKLCH tokens, mixing tints with color-mix(in oklab, ...).",
+      "Do set dynamic visuals through CSSOM (style.setProperty) or canvas; the CSP forbids inline style and script.",
+      "Do self-host every font and asset; no third-party origins, no build step, no npm dependencies.",
+      "Do use invented tasks, projects and numbers in any public demo, and label the demo as made up.",
+      "Do make every animation stop under prefers-reduced-motion and the dashboard's Calm mode.",
+      "Do use pills for anything pressed and hairline alpha borders for anything contained.",
+      "Do keep the dashboard top bar full-width and the content at 1180px, and keep the Night background's radial glow."
+    ],
+    "donts": [
+      "Don't use Young Serif for body, buttons, labels or numbers, or put it on the dashboard.",
+      "Don't add a feature-card grid, a pricing scaffold or glass panels to the brand register.",
+      "Don't use signal colours decoratively, or a fourth hue for a provider.",
+      "Don't add style=\"\" attributes, inline <script>, or external font, icon or analytics origins.",
+      "Don't show the owner's real projects, folders or money in public imagery.",
+      "Don't blur resting panels; frost is only for the menu, sheet and toast."
+    ]
+  }
+}
