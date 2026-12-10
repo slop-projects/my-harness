@@ -174,7 +174,7 @@ td.p { font-weight: 500; }
   <h1 id="lockTitle">Open Orrery</h1>
   <p>This page shows the agents on your Mac. It needs this device's key, which never leaves your devices: the server only stores data that's locked with it.</p>
   <p>On your Mac, run <code>h remote link</code> and open the link it prints here. Or paste the key:</p>
-  <form id="keyForm" class="keyrow"><input id="keyInput" autocomplete="off" spellcheck="false" placeholder="Key from h remote link" aria-label="Key"><button class="go" type="submit">Unlock</button></form>
+  <form id="keyForm" class="keyrow"><input id="keyInput" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Key from h remote link" aria-label="Key"><button class="go" type="submit">Unlock</button></form>
   <p id="lockNote" class="note err" role="alert"></p>
 </div>
 
@@ -249,7 +249,15 @@ async function seal(obj, aad) {
   const out = new Uint8Array(12 + ct.byteLength); out.set(iv); out.set(new Uint8Array(ct), 12);
   return b64.enc(out);
 }
+// Turns browser errors (Safari's are terse, like "Load failed") into something you can act on.
+function friendly(e) {
+  const m = String(e?.message || e);
+  if (e?.name === "OperationError") return "This key can't open your data. Run h remote link on your Mac and open the new link.";
+  if (e instanceof TypeError && /load failed|failed to fetch|network/i.test(m)) return "Couldn't reach the site. Check your connection, then tap Rescan.";
+  return m;
+}
 async function open(data, aad) {
+  if (typeof DecompressionStream === "undefined") throw new Error("This browser is too old to open the data. Update iOS to 16.4 or later, or use another browser.");
   const u = b64.dec(data);
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12), additionalData: new TextEncoder().encode(aad) }, keys.aes, u.slice(12));
   const text = await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
@@ -342,7 +350,7 @@ async function load(rescan) {
     snap = await api.snapshot(rescan && !REMOTE);
     render();
   } catch (e) {
-    $("summary").innerHTML = `<span class="note err">Couldn't load: ${esc(e.message)}</span>`;
+    $("summary").innerHTML = `<span class="note err">Couldn't load: ${esc(friendly(e))}</span>`;
   } finally { btn.disabled = false; btn.textContent = "Rescan"; }
 }
 function setNote(text, kind) { const n = $("sendNote"); n.textContent = text; n.className = "note" + (kind ? " " + kind : ""); }
@@ -456,11 +464,12 @@ async function startRemote() {
   if (m) { try { localStorage.setItem("harness-key", m[1]); } catch {} history.replaceState(null, "", location.pathname); }
   const k = m?.[1] ?? (() => { try { return localStorage.getItem("harness-key"); } catch { return null; } })();
   if (!k) return showLock();
-  try { await unlock(b64u.dec(k)); } catch (e) { showLock("That key didn't work: " + e.message); }
+  if (!window.crypto?.subtle) return showLock("This browser can't unlock the page. Open it in Safari or Chrome, not inside another app.");
+  try { await unlock(b64u.dec(k)); } catch (e) { showLock("That key didn't work: " + friendly(e)); }
 }
 $("keyForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  const v = $("keyInput").value.trim().replace(/^.*#k=/, "");
+  const v = $("keyInput").value.replace(/\s+/g, "").replace(/^.*#k=/, "").replace(/[^\w-].*$/, "");
   if (!/^[\w-]{40,}$/.test(v)) { $("lockNote").textContent = "That doesn't look like a key. It's the long code after #k= in the link."; return; }
   try { localStorage.setItem("harness-key", v); } catch {}
   startRemote();
