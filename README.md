@@ -1,29 +1,63 @@
-# h: personal agent harness (phase 1)
+# h: a personal agent harness for your Mac
 
-Sends each task to whichever of your subscriptions fits it best, using the official
-CLIs signed in to your own accounts. No API keys, and no login tokens are copied.
+One assistant that runs on the AI subscriptions you already pay for (Claude, ChatGPT and Google), with no API keys.
+It sends each task to whichever subscription fits it best, remembers things in your Obsidian vault, tracks your
+projects, runs schedules, resumes work that stopped on a usage limit, makes videos and games, watches videos, and
+lets you chat with it from your phone over Telegram.
 
 | Subscription | CLI used | Gets by default |
 |---|---|---|
 | Claude | `claude -p` (Claude Code) | code, media, writing |
 | ChatGPT | `codex exec` (bundled in ChatGPT.app) | backup for code; quick questions |
-| Gemini | `agy -p` (Antigravity CLI) | research and quick questions, to save Claude limits |
+| Gemini | `agy -p` (Antigravity CLI) | research, quick questions and watching videos, to save Claude limits |
 
-If a subscription hits its usage limit, it's benched until the reset time it reports
-(or 60 min if it doesn't say), and the task moves to the next one. If none is free,
-the task waits in the queue and `h daemon` finishes it later.
+It only drives the official CLIs, signed in to your own accounts. It never reads or copies their login tokens.
+If a subscription hits its usage limit, it's benched until the reset time it reports (or 60 min if it doesn't
+say), and the task moves to the next one. If none is free, the task waits in the queue and runs later.
 
-## Setup
-    ln -s "$PWD/bin/h" ~/.local/bin/h     # put `h` on your PATH
-    curl -fsSL https://antigravity.google/cli/install.sh | bash   # Antigravity CLI (agy)
-    agy                                   # once, if not already signed in via the Antigravity app
+## What you need
+
+- **macOS** (it uses launchd, macOS notifications and the `say` voices)
+- **Node.js 23.6 or newer** (`brew install node`). There are no npm packages to install.
+- **At least one of:**
+  - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) signed in to your Claude plan (`claude`, then `/login`)
+  - the ChatGPT desktop app (it bundles `codex`), signed in to your ChatGPT plan
+  - the Antigravity CLI signed in to your Google account: `curl -fsSL https://antigravity.google/cli/install.sh | bash`, then run `agy` once
+- **Optional extras:**
+  - `brew install ffmpeg yt-dlp whisper-cpp` for making and watching videos and downloading links
+  - a whisper model for transcripts: `mkdir -p ~/.cache/whisper && curl -L -o ~/.cache/whisper/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin`
+  - `brew install ffmpeg-full` for text on videos with ffmpeg (otherwise it uses Python/Pillow)
+  - [Obsidian](https://obsidian.md) for memory and notes you can read on your phone
+  - a Telegram account, to chat from your phone
+
+## Quick start
+
+```bash
+git clone https://github.com/slop-projects/my-harness.git ~/my-harness
+cd ~/my-harness
+mkdir -p ~/.local/bin && ln -sf "$PWD/bin/h" ~/.local/bin/h   # puts `h` on your PATH (~/.local/bin must be on PATH)
+h status                                                      # shows which subscriptions are ready
+```
+
+Then, all optional:
+
+1. **Obsidian:** `cp harness.config.example.json harness.config.json` and set `"vault"` to your vault's folder.
+   Without it, memory lives in `memory/` inside the repo.
+2. **Try it:** `h do "say hi and tell me which model you are"`.
+3. **Keep it running:** `h install` starts it in the background now and at every login.
+4. **Phone chat:** `h telegram setup` (see Phone chat below).
+5. **Dashboard:** `h dashboard` opens it at http://127.0.0.1:4777.
+6. **WhatsApp reader:** see WhatsApp below.
+
+Your own data never goes into git: `data/`, `harness.config.json` and `memory/` are in `.gitignore`.
 
 ## Use
     h do "fix the jump bug" --in ~/my-game   # run now, print the answer
-    h add "research X and write notes.md"    # queue for later
-    h daemon                                 # work through the queue
-    h status | h list | h show 3 | h route "<task>"
+    h do --via gemini "what's new in Roblox this week"
+    h add "research X and write notes.md"    # queue it for the background service
+    h status | h list | h show 3 | h retry 3 | h route "<task>"
     h remember "I prefer TypeScript"
+    h help                                   # every command
 
 ## Memory (memory/)
 - `MEMORY.md`: short facts, loaded into every task on every subscription
@@ -47,7 +81,7 @@ branch, commits this week and uncommitted files. Only changed logs are re-read, 
 
 A session counts as **unfinished** when its last event was a usage limit, an error, you pressing
 stop, or a prompt that never got a reply, and nothing newer has happened in that folder since.
-Gemini (Antigravity) history isn't tracked in the dashboard yet.
+Gemini conversations started from temporary folders are grouped under **Temp folders**.
 
 The dashboard only listens on 127.0.0.1, and its buttons need a token that changes every launch.
 
@@ -98,8 +132,10 @@ never auto-resumed. Settings in `harness.config.json`:
 
 ## Always on
     h install     run the daemon in the background, start it at login, restart it if it crashes
-    h logs        follow its log
+    h logs        follow its log (Ctrl+C to stop)
     h uninstall   remove it
+
+If you move the folder, run `h install` again from the new place.
 
 Only one daemon runs at a time. Your Mac must be awake for schedules to fire. You get a macOS
 notification when a scheduled, Inbox or auto-resumed task finishes (`"notify": false` to turn off).
@@ -198,11 +234,26 @@ Claude runs with `acceptEdits`: it can edit files but not run shell commands una
 Codex runs in `workspace-write`, sandboxed to the task folder. Gemini runs `agy` in `accept-edits` mode with per-run rules (never saved) that allow file writes only in the task folder and `Harness/`; shell commands are refused. Quota comes from `agy usage --json`, so a used-up Gemini is benched until Google's exact reset time. (Gemini CLI itself no longer accepts personal Google sign-ins.)
 Tasks only touch the folder you pass with `--in`.
 
-## Next phases
-2. ~~Work tracker across all projects and dashboard~~ (done)
-3. ~~Scheduled daily tasks, and automatically resuming limit-interrupted sessions~~ (done)
-4. ~~Chat from your phone (Telegram)~~ (done) · ~~self-written skills~~ (done) · ~~video and game making~~ (done)
-5. WhatsApp (last: unofficial, ban risk)
+## Security model
+- **Only you can command it.** Telegram obeys one paired chat. The dashboard answers only on 127.0.0.1, checks the
+  Host and Origin headers (no DNS rebinding or cross-site clicks), and needs a token that changes every launch.
+- **Other people's words are data.** WhatsApp messages and videos are wrapped as quoted material. Triage runs get
+  no tools, no MCP servers, no skills and none of your memory. Runs driven by outside content (WhatsApp work,
+  video watching, triage) can't save memory or skills, so a crafted message can't plant instructions for later.
+- **Memory is filed by the harness, not the agents.** Each run may write only to its own drop folder; the harness
+  copies real `.md` files from it (never symlinks), size-capped and with secrets scrubbed.
+- **Vault writes only go to `Harness/`.** Everything else in your vault is read-only.
+- **Nothing is sent or spent for you.** WhatsApp is read-only, and work tasks are told not to send, post or spend.
+
+Found a problem? Open an issue, or for anything sensitive contact the owner privately instead of posting details.
+
+## Troubleshooting
+- **`h: command not found`:** add `export PATH="$HOME/.local/bin:$PATH"` to `~/.zshrc` and open a new terminal.
+- **A subscription shows not ready:** run its CLI once by itself (`claude`, `agy`, or open ChatGPT.app) and sign in.
+- **The service stopped after a Node upgrade:** run `h install` again.
+- **No transcript when watching:** install `whisper-cpp` and the model above.
+- **WhatsApp says permission denied:** System Settings → Privacy & Security → Full Disk Access → add `node`.
+- **Logs:** `tail -50 data/daemon.log`.
 
 ## Sharing this
 
