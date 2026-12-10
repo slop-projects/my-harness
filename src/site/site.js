@@ -8,14 +8,23 @@ const $ = (id) => document.getElementById(id);
 const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
-// ---------- the orrery: Mac in the middle, three plans in orbit, tasks flying out ----------
+// ---------- the orrery: Mac in the middle, the plans in orbit, tasks flying out ----------
 (() => {
   const cv = $("orrery"), ctx = cv.getContext("2d"), feed = $("feed");
+  // Four rings, up to two plans each. Every plan shares one slow turn and keeps its own slot (seven slots around
+  // the circle), with a small sway that never closes the gap, so no planet can park behind another.
+  // Ollama sits closest: its models run on the Mac itself.
   const P = {
-    gemini: { name: "Gemini", r: 0.30, speed: 0.00021, a: 2.2, color: "", awake: true },
-    claude: { name: "Claude", r: 0.39, speed: 0.00016, a: 4.1, color: "", awake: false },
-    codex: { name: "ChatGPT", r: 0.47, speed: 0.00012, a: 0.6, color: "", awake: true },
+    ollama: { name: "Ollama", r: 0.22, slot: 0 },
+    gemini: { name: "Gemini", r: 0.30, slot: 3 },
+    grok: { name: "Grok", r: 0.30, slot: 6 },
+    claude: { name: "Claude", r: 0.38, slot: 1, awake: false },
+    cursor: { name: "Cursor", r: 0.38, slot: 4 },
+    codex: { name: "ChatGPT", r: 0.46, slot: 5 },
+    copilot: { name: "Copilot", r: 0.46, slot: 2 },
   };
+  Object.values(P).forEach((p, i) => Object.assign(p, { color: "", awake: p.awake ?? true, base: p.slot * (Math.PI * 2 / 7) + 0.6, a: 0, sway: 0.7 + i * 0.13 }));
+  const OUTER = 0.46, TURN = 0.00009, SWAY = 0.16; // SWAY stays well under half a slot (0.45 rad)
   const JOBS = [
     ["gemini", "Research laptops for school"],
     ["claude", "Fix the double jump in my platformer"],
@@ -24,11 +33,15 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
     ["gemini", "Watch this lecture and take notes"],
     ["claude", "Write the launch post for the update"],
     ["codex", "Quick question: 40 °C in Fahrenheit?"],
+    ["copilot", "Fix the failing test in my repo"],
+    ["ollama", "Summarize my journal, offline"],
     ["gemini", "What's new in Roblox this week?"],
+    ["cursor", "Suggest a cleaner layout for this page"],
+    ["grok", "Ask Grok: what are people saying about the update?"],
   ];
   const sphere = [];
   for (let i = 0, N = 360; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963; sphere.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
-  let W = 0, H = 0, d = 1, spin = 0, last = 0, jobI = 1, nextJob = 1800, clock = 0, cycle = 0;
+  let W = 0, H = 0, d = 1, spin = 0, last = 0, jobI = 1, nextJob = 1800, clock = 0, cycle = 0, turn = 0;
   const flights = [], waiting = [];
   const TILT = 0.5, CYCLE = 26000, WAKE = 11000;
 
@@ -77,10 +90,10 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
       ctx.fillRect(cx + x * R - s / 2, cy + y * R - s / 2, s, s);
     }
     ctx.fillStyle = "rgba(201,204,205,.9)"; ctx.font = `500 ${12 * d}px -apple-system, system-ui, sans-serif`; ctx.textAlign = "center";
-    ctx.fillText("Your Mac", cx, cv.clientWidth < 600 ? cy + unit() * 0.47 * TILT + 22 * d : cy + R + 20 * d); // narrow: under the outer orbit, clear of planet labels
+    ctx.fillText("Your Mac", cx, cv.clientWidth < 600 ? cy + unit() * OUTER * TILT + 30 * d : cy + R + 20 * d); // narrow: under the outer orbit, clear of planet labels
   }
   function drawPlanet(k) {
-    const p = P[k], [x, y] = pos(p), r = (k === "claude" ? 9 : 8) * d;
+    const p = P[k], [x, y] = pos(p), r = 7.5 * d;
     ctx.globalAlpha = p.awake ? 1 : 0.35;
     if (p.pulse > 0) { ctx.strokeStyle = p.color; ctx.lineWidth = 1.5 * d; ctx.globalAlpha = p.pulse; ctx.beginPath(); ctx.arc(x, y, r + (1 - p.pulse) * 18 * d, 0, 7); ctx.stroke(); ctx.globalAlpha = p.awake ? 1 : 0.35; }
     const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
@@ -108,7 +121,8 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
   }
   function step(dt) {
     clock += dt; cycle += dt; spin += dt * 0.0003;
-    for (const k in P) { P[k].a += P[k].speed * dt; if (P[k].pulse > 0) P[k].pulse = Math.max(0, P[k].pulse - dt / 700); }
+    turn += dt;
+    for (const k in P) { const p = P[k]; p.a = p.base + turn * TURN + Math.sin(turn * 0.00017 * p.sway + p.slot) * SWAY; if (p.pulse > 0) p.pulse = Math.max(0, p.pulse - dt / 700); }
     // Claude rests at the start of every cycle and wakes partway through.
     if (cycle > CYCLE) { cycle = 0; P.claude.awake = false; say("Claude hit its usage limit", "claude", "wait"); }
     if (!P.claude.awake && cycle > WAKE) {

@@ -8,6 +8,7 @@
   --deep: #11212D; --harbor: #253745; --ice: #A8C0D8; --tide: #6090C0;
   --go: #4CC38A; --wait: #F0C24B; --info: #78AEF0; --stop: #F27A5E;
   --claude: oklch(0.74 0.12 50); --codex: oklch(0.80 0.11 168); --gemini: oklch(0.74 0.12 275);
+  --copilot: oklch(0.76 0.11 222); --cursor: oklch(0.76 0.11 5); --grok: oklch(0.76 0.11 320); --ollama: oklch(0.80 0.11 105);
   --line: rgb(255 255 255 / .08); --line-2: rgb(255 255 255 / .14);
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", system-ui, sans-serif;
   --serif: "Young Serif", "Iowan Old Style", Georgia, serif;
@@ -60,6 +61,7 @@ main { max-width: calc(var(--max) + 2 * var(--pad)); margin: 0 auto; padding: 0 
 .feed li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px 6px 10px; border-radius: 999px; background: rgb(18 19 20 / .82); border: 1px solid var(--line); font-size: 13px; color: var(--bone); animation: feedIn .5s var(--out) both; }
 .feed li i { width: 8px; height: 8px; border-radius: 50%; background: var(--pc, var(--ice)); }
 .feed li[data-p="claude"] { --pc: var(--claude); } .feed li[data-p="codex"] { --pc: var(--codex); } .feed li[data-p="gemini"] { --pc: var(--gemini); }
+.feed li[data-p="copilot"] { --pc: var(--copilot); } .feed li[data-p="cursor"] { --pc: var(--cursor); } .feed li[data-p="grok"] { --pc: var(--grok); } .feed li[data-p="ollama"] { --pc: var(--ollama); }
 .feed li.wait i { background: var(--wait); }
 .feed li.old { opacity: .45; }
 @keyframes feedIn { from { opacity: 0; transform: translateY(8px); filter: blur(4px); } }
