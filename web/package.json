@@ -1,0 +1,6 @@
+{
+  "name": "harness-relay",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" }
+}

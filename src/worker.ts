@@ -34,7 +34,7 @@ function finished(id: number, log: Log) {
     notify(made ? `${what} ready` : `${what} didn't finish`, made ? made.file : (t.error ?? t.result ?? ""));
     return;
   }
-  const name = t.origin.startsWith("schedule:") ? t.origin.slice(9) : t.origin === "auto-resume" ? "Resumed session" : t.origin === "skill" ? "New skill" : t.origin === "watch" ? "Video watched" : "Inbox task";
+  const name = t.origin.startsWith("schedule:") ? t.origin.slice(9) : t.origin === "auto-resume" ? "Resumed session" : t.origin === "skill" ? "New skill" : t.origin === "watch" ? "Video watched" : t.origin === "dashboard" ? "Dashboard task" : "Inbox task";
   notify(t.status === "done" ? `✅ ${name}` : `❌ ${name} failed`, (t.status === "done" ? t.result : t.error) ?? "");
 }
 

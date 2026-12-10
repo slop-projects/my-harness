@@ -34,6 +34,7 @@ const HELP = `h — your personal agent harness
   Schedules and always-on
   h schedules            list scheduled tasks and when each runs next
   h run-schedule "<name>" run one schedule right now (to test it)
+  h remote setup <url>   reach the dashboard from your phone via your own Vercel project (see README)
   h install              start the daemon at login and keep it running (macOS launchd)
   h uninstall            stop it and remove it from login
   h logs                 follow the background daemon's log
@@ -102,6 +103,8 @@ switch (cmd) {
     void runTelegram(say);
     const { runWhatsApp } = await import("./whatsapp.ts");
     void runWhatsApp(say); // does nothing until data/whatsapp.json exists
+    const { runRemote } = await import("./remote.ts");
+    void runRemote(say); // does nothing until h remote setup
     let lastSync = 0;
     for (;;) {
       if (Date.now() - lastSync > VAULT_SYNC_SECONDS * 1000) {
@@ -236,6 +239,60 @@ switch (cmd) {
   case "dashboard": {
     const { serveDashboard } = await import("./dashboard.ts");
     serveDashboard(Number(args[0] ?? 4777));
+    break;
+  }
+  case "remote": {
+    const r = await import("./remote.ts");
+    const sub = args[0];
+    if (sub === "setup" || sub === "new-key") {
+      const url = args[1] ?? r.loadRemote()?.url;
+      if (!url) { console.log("Usage: h remote setup https://your-project.vercel.app"); process.exit(1); }
+      const out = r.setupRemote(url, sub === "new-key");
+      console.log(`${out.newKey ? "Made a new key" : "Kept your key"} and saved it in ${r.REMOTE_FILE} (only readable by you).
+
+1. In your Vercel project, add this environment variable (Settings → Environment Variables), then redeploy:
+
+   HARNESS_AUTH_HASH=${out.authHash}
+
+   It's a fingerprint of the key, not the key itself.
+
+2. Open this link on each phone or computer you want to use. Keep it private: it's the key.
+
+   ${out.link}
+
+The daemon picks this up within 30 seconds (h install if it isn't running).${sub === "new-key" ? "\nOld links stop working once you update HARNESS_AUTH_HASH." : ""}`);
+    } else if (sub === "link") {
+      const c = r.loadRemote();
+      console.log(c ? r.link(c) : "Not set up yet. Run: h remote setup https://your-project.vercel.app");
+    } else if (sub === "status") {
+      const c = r.loadRemote();
+      if (!c) { console.log("Off. Run: h remote setup https://your-project.vercel.app"); break; }
+      console.log(`Relay: ${c.url}\nHARNESS_AUTH_HASH on Vercel should be: ${r.authHash(c)}`);
+      try {
+        const { snapshot } = await import("./dashboard.ts");
+        const n = await r.pushSnapshot(c, snapshot());
+        console.log(`Test push worked (${Math.round(n / 1024)} KB, encrypted).`);
+      } catch (e) { console.log(`Test push failed: ${(e as Error).message}`); }
+    } else if (sub === "off") {
+      r.remoteOff();
+      console.log("Stopped sending to the hosted dashboard and deleted the key here. To wipe what's stored, delete the Vercel project or its Redis database.");
+    } else if (sub === "deploy") {
+      const { execFileSync } = await import("node:child_process");
+      const { HOME } = await import("./config.ts");
+      const web = (await import("node:path")).join(HOME, "web");
+      // Build here (the page comes from ../src) and upload the finished output.
+      const v = (...a: string[]) => execFileSync("npx", ["--yes", "vercel@latest", ...a], { cwd: web, stdio: "inherit" });
+      v("pull", "--yes", "--environment=production");
+      v("build", "--prod");
+      v("deploy", "--prebuilt", "--prod");
+    } else {
+      console.log(`h remote setup <url>   turn on the hosted dashboard (prints the link and the Vercel setting)
+h remote link          print your private link again
+h remote status        check the relay accepts this Mac
+h remote new-key       replace the key (old links stop working)
+h remote deploy        build web/ and deploy it with the Vercel CLI
+h remote off           stop sending and delete the key here`);
+    }
     break;
   }
   case "schedules": {

@@ -84,6 +84,60 @@ stop, or a prompt that never got a reply, and nothing newer has happened in that
 Gemini conversations started from temporary folders are grouped under **Temp folders**.
 
 The dashboard only listens on 127.0.0.1, and its buttons need a token that changes every launch.
+From it you can send a new task (pick a subscription or let it choose), resume unfinished sessions, and read
+answers. Answers to dashboard tasks also arrive on Telegram if you've paired it.
+
+## Dashboard on your phone (optional, Vercel)
+
+The harness still runs on your Mac; this puts a copy of the dashboard on your own free Vercel project so you can
+check on work, resume sessions and send tasks from anywhere. Everything is **end-to-end encrypted**: your Mac
+and your phone share a key that Vercel never sees (it lives in the `#k=` part of your link, which browsers don't
+send to servers). Vercel and its Redis database only ever hold scrambled data.
+
+You need a free [Vercel](https://vercel.com) account. Then, on your Mac:
+
+1. **Create the project** (from the repo folder):
+
+       cd web
+       npx vercel link            # sign in, and create a new project, e.g. "my-harness"
+
+2. **Add a Redis database** (free Upstash plan; you accept Upstash's terms in the prompt):
+
+       npx vercel install upstash
+
+   This connects it to the project and sets `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you.
+
+3. **Deploy once** to learn your address:
+
+       h remote deploy            # prints https://<your-project>.vercel.app
+
+4. **Make your key:**
+
+       h remote setup https://<your-project>.vercel.app
+
+   It prints a `HARNESS_AUTH_HASH=...` line and your private link.
+
+5. **Give Vercel the fingerprint** (a hash of the key, not the key) and redeploy:
+
+       npx vercel env add HARNESS_AUTH_HASH production    # paste the value from step 4
+       h remote deploy
+
+6. **Check it** with `h remote status`, then open the link on your phone and *Add to Home Screen*.
+   The link is the key: anyone who has it can read your dashboard **and give your agents tasks**, so keep it
+   to your own devices. The page remembers it, so you open it once per device.
+
+The daemon (`h install`) sends a fresh snapshot when something changes (at least every 5 minutes) and picks up
+your taps every 30 seconds.
+
+    h remote link          print your link again (for another device)
+    h remote status        test the connection
+    h remote new-key       replace the key if a link leaked (update HARNESS_AUTH_HASH, old links stop working)
+    h remote off           stop sending and delete the key on this Mac
+
+What travels: project names, session titles and your last prompts, task prompts and answers (cut short), with your
+home folder shown as `~`. What doesn't: files, memory, vault, WhatsApp messages. Actions from the phone are signed
+with the key, expire after 10 minutes and work only once, and the Mac checks them like any other input: a new task
+goes to the inbox folder, and resume only accepts sessions the tracker already knows.
 
 ## Obsidian vault
 Copy `harness.config.example.json` to `harness.config.json` and set `"vault": "/path/to/vault"`. Everything the harness writes goes in
@@ -242,6 +296,9 @@ Tasks only touch the folder you pass with `--in`.
   video watching, triage) can't save memory or skills, so a crafted message can't plant instructions for later.
 - **Memory is filed by the harness, not the agents.** Each run may write only to its own drop folder; the harness
   copies real `.md` files from it (never symlinks), size-capped and with secrets scrubbed.
+- **The hosted dashboard is end-to-end encrypted.** Vercel stores only AES-256-GCM ciphertext; the key never leaves
+  your devices, actions are authenticated, single-use and expire, and the page runs under a strict
+  Content-Security-Policy with no inline script.
 - **Vault writes only go to `Harness/`.** Everything else in your vault is read-only.
 - **Nothing is sent or spent for you.** WhatsApp is read-only, and work tasks are told not to send, post or spend.
 

@@ -426,8 +426,8 @@ export async function deliver(t: Task, log: (m: string) => void) {
   clearInterval(typing.get(t.id)); typing.delete(t.id);
   const chat = t.origin?.startsWith("telegram:") ? t.origin.slice(9) : owner();
   if (!chat || !token() || !t.origin) return;
-  if (!t.origin.startsWith("telegram:") && !t.origin.startsWith("schedule:") && !t.origin.startsWith("make:") && t.origin !== "auto-resume") return;
-  const head = t.origin.startsWith("schedule:") ? `🕗 **${t.origin.slice(9)}**\n\n` : t.origin === "auto-resume" ? "🔁 **Resumed session finished**\n\n" : "";
+  if (!t.origin.startsWith("telegram:") && !t.origin.startsWith("schedule:") && !t.origin.startsWith("make:") && t.origin !== "auto-resume" && t.origin !== "dashboard") return;
+  const head = t.origin.startsWith("schedule:") ? `🕗 **${t.origin.slice(9)}**\n\n` : t.origin === "auto-resume" ? "🔁 **Resumed session finished**\n\n" : t.origin === "dashboard" ? "🖥 **From the dashboard**\n\n" : "";
   const body = t.status === "done"
     ? (t.result ?? "").trim()
     : `❌ **Couldn't finish this:** ${failReason(t.error ?? t.result ?? "")}.\nSend /show ${t.id} for the details.`;

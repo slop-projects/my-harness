@@ -6,6 +6,7 @@ mkdirSync(DATA_DIR, { recursive: true });
 export const db = new DatabaseSync(DB_PATH);
 db.exec(`
 PRAGMA journal_mode = WAL;
+PRAGMA busy_timeout = 5000;
 CREATE TABLE IF NOT EXISTS tasks (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   prompt        TEXT NOT NULL,

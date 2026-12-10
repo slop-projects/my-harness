@@ -7,3 +7,5 @@ memory/
 node_modules/
 *.log
 .DS_Store
+# Local editor/preview settings
+.claude/
