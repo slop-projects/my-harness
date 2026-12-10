@@ -1,0 +1,211 @@
+# h: personal agent harness (phase 1)
+
+Sends each task to whichever of your subscriptions fits it best, using the official
+CLIs signed in to your own accounts. No API keys, and no login tokens are copied.
+
+| Subscription | CLI used | Gets by default |
+|---|---|---|
+| Claude | `claude -p` (Claude Code) | code, media, writing |
+| ChatGPT | `codex exec` (bundled in ChatGPT.app) | backup for code; quick questions |
+| Gemini | `agy -p` (Antigravity CLI) | research and quick questions, to save Claude limits |
+
+If a subscription hits its usage limit, it's benched until the reset time it reports
+(or 60 min if it doesn't say), and the task moves to the next one. If none is free,
+the task waits in the queue and `h daemon` finishes it later.
+
+## Setup
+    ln -s "$PWD/bin/h" ~/.local/bin/h     # put `h` on your PATH
+    curl -fsSL https://antigravity.google/cli/install.sh | bash   # Antigravity CLI (agy)
+    agy                                   # once, if not already signed in via the Antigravity app
+
+## Use
+    h do "fix the jump bug" --in ~/my-game   # run now, print the answer
+    h add "research X and write notes.md"    # queue for later
+    h daemon                                 # work through the queue
+    h status | h list | h show 3 | h route "<task>"
+    h remember "I prefer TypeScript"
+
+## Memory (memory/)
+- `MEMORY.md`: short facts, loaded into every task on every subscription
+- `notes/*.md`: longer notes, only loaded when relevant to the task
+- `journal/DATE.md`: automatic log of every finished task, so all three know what the others did
+- `Skills/*.md`: reusable how-tos the harness writes for itself (see Skills)
+
+Agents never write memory directly. Each task gets a drop folder (`data/agent-memory/task-N/`):
+new fact lines, notes and skills go there, and after the run the harness files them into memory
+itself: only `.md`, only `notes/` and `Skills/`, size-capped, secrets scrubbed, duplicates skipped.
+(Claude Code also refuses to write to the iCloud vault path, which contains `~`.)
+
+## Work tracker
+    h work [days]          projects, sessions, lines written, git status, and what was left unfinished
+    h resume <session-id>  queue an unfinished Claude Code / Codex / Gemini session to continue in the background
+    h dashboard            the same as a page at http://127.0.0.1:4777
+
+It reads every Claude Code session (`~/.claude/projects`, including OpenBot agents) and every
+Codex session (`~/.codex/sessions`) and every Gemini conversation (Antigravity's own history in `~/.gemini`, read-only), folds git worktrees into their main repo, and checks git for
+branch, commits this week and uncommitted files. Only changed logs are re-read, so rescans are about 1s.
+
+A session counts as **unfinished** when its last event was a usage limit, an error, you pressing
+stop, or a prompt that never got a reply, and nothing newer has happened in that folder since.
+Gemini (Antigravity) history isn't tracked in the dashboard yet.
+
+The dashboard only listens on 127.0.0.1, and its buttons need a token that changes every launch.
+
+## Obsidian vault
+Copy `harness.config.example.json` to `harness.config.json` and set `"vault": "/path/to/vault"`. Everything the harness writes goes in
+`<vault>/Harness/`, so it syncs to your phone through iCloud:
+
+| File | What it is |
+|---|---|
+| `MEMORY.md`, `notes/`, `journal/` | the harness memory (moved here from `memory/`) |
+| `Projects/<name>.md` | one note per project: git status, unfinished work with resume commands, recent sessions. Regenerated on each sync; anything you write under **My notes** is kept |
+| `Daily/<date>.md` | today's work log, updated in place |
+| `Inbox.md` | write `- [ ] task` (on your phone too) and the daemon queues it within ~2 min, marks it ⏳, then ticks it ✅ with a link to the result. Add `@~/folder` to run it in a project, `via:codex` to pick a subscription |
+| `Results/Task N.md` | full answer for each Inbox task |
+| `Skills/<name>.md` | skills the harness wrote (edit, delete, or add `disabled: true`) |
+
+**Vault as context:** for every task, the whole vault is searched and the best few matching
+notes are included. Link parameters that look like tokens or keys are blanked out first.
+
+**Safety:** the rest of the vault is read-only. Every write goes through one check that refuses
+any path outside `Harness/`. Agents get no write access to the vault at all: they write to their drop folder, and the harness files it into `Harness/`. If you
+later set a daily-notes folder in Obsidian, the harness appends one block per day to your own
+daily note and never rewrites it. Inbox tasks without `@folder` run in a sandbox folder
+(`data/inbox-work`). Anyone who can edit your vault can queue tasks, so keep it private.
+
+## Schedules (phase 3)
+Edit `Harness/Schedules.md` in the vault, from your phone too. One line per schedule:
+
+    - [x] daily 08:00 — Morning brief: write my brief from {work} and {unfinished}
+
+`[x]` on, `[ ]` off. When: `daily 08:00`, `weekdays 18:30`, `mon,thu 09:00`, `every 3h` (minimum
+15 minutes). Fill-ins: `{work}` (last 2 days across all projects), `{unfinished}`, `{date}`.
+Results go to `Harness/Briefs/` and are linked from the daily note. A new schedule waits for
+its next time instead of firing at once, and a run missed by more than 12 hours (Mac asleep)
+is skipped instead of piling up. Two are on by default: Morning brief (08:00) and Evening wrap (21:30).
+
+    h schedules              list them and when each runs next
+    h run-schedule "<name>"  run one now
+
+## Auto-resume
+When a Claude Code or Codex session stops on a usage limit, the daemon queues it to continue
+in its own folder once the limit resets: at the reset time in the message, or 5 hours later
+if the message doesn't say. Only sessions that hit the limit in the last 24 hours, each only
+once, and only if you haven't gone back to that folder since. Sessions you stopped yourself are
+never auto-resumed. Settings in `harness.config.json`:
+
+    "autoResume": { "enabled": true, "withinHours": 24, "exclude": ["OpenBot"] }
+
+## Always on
+    h install     run the daemon in the background, start it at login, restart it if it crashes
+    h logs        follow its log
+    h uninstall   remove it
+
+Only one daemon runs at a time. Your Mac must be awake for schedules to fire. You get a macOS
+notification when a scheduled, Inbox or auto-resumed task finishes (`"notify": false` to turn off).
+
+## Videos and games
+    h make video "a 20-second hype clip for my Roblox game"
+    h make game "a space dodger where a rocket avoids asteroids"     # add --no-images to skip step 1
+Telegram: `/video …` and `/game …`. Each one gets its own folder in `~/Harness Projects/`.
+
+1. **Images:** Gemini (Antigravity has image generation on your Google plan) draws 3–6 pictures into `assets/`.
+2. **Build:** Claude builds and renders it (ChatGPT/Codex as fallback). Videos end up as `out/video.mp4`
+   (ffmpeg or Remotion), games as `game/index.html`, playable by double-clicking.
+   Voiceovers: the agent writes `out/voiceover.json` (lines, timings, voice); the harness records them
+   with a natural macOS voice (`say` can't run inside the sandbox) and mixes them over the music.
+   Text on video uses ffmpeg's drawtext when Homebrew's `ffmpeg-full` is installed, else Python/Pillow.
+   The finished video is sent to your Telegram chat; you also get a Mac notification with the path.
+
+Building needs shell commands, so these tasks run in a sandbox: Claude's OS sandbox lets commands write
+only the project folder, pre-approves only media/build tools (ffmpeg, npm, node, say, …), and only reaches
+package hosts (npm registry, GitHub, Google storage for Remotion's browser). Codex runs in its own
+workspace sandbox with network on for these tasks only. Ordinary tasks still can't run commands.
+
+## Watching videos
+
+```
+h watch ~/Movies/clip.mp4 "what happens, and is the voiceover in sync?"
+h watch https://youtu.be/… "summarise this, with timestamps"
+```
+From your phone: `/watch <link> <question>`, or just send a video (up to 20 MB) with the question as its caption.
+
+No agent can hear audio, and they can't take a raw video file headless, so the Mac does the seeing and hearing first,
+in `~/Harness Projects/<date> watch …/watch/`:
+- `frames/` — 10–30 stills: every scene change plus a sample every few seconds, named by time
+- `contact.jpg` — all of them on one sheet
+- `transcript.json` — speech with timestamps, from whisper.cpp on your Mac (English model: `~/.cache/whisper/ggml-base.en.bin`)
+- `TIMELINE.md` — frames, speech and loudness (silence / music / loud moments) merged by time
+
+The agent (Gemini first, then Claude, then Codex) reads the timeline and the frames. If it needs a moment in detail it
+writes `zoom.json`; the harness pulls dense frames for just that range and resumes it (twice at most).
+Links are downloaded with yt-dlp (up to 1080p, 800 MB).
+
+## Skills
+Short how-to notes in `Harness/Skills/`, written by the harness for itself. A skill whose name and
+description fit a task is put into that task's prompt, on Claude, ChatGPT and Gemini alike.
+
+    h skills                       # list them, with how often each was used
+    h skill "publishing a Roblox update"   # ask for one (Telegram: /skill …, /skills)
+
+Skills get written three ways: an agent saves one when it works out a reusable procedure; the
+**Skill review** schedule (daily 22:00, in Schedules.md) turns the day's repeated work into skills or
+sharpens existing ones; and on request. Edit or delete them freely in Obsidian. Add
+`disabled: true` to the frontmatter to pause one.
+
+## Phone chat (Telegram)
+Talk to your agents from your phone. One-time setup on the Mac:
+
+    h telegram setup     # paste the token from @BotFather (hidden), then send the /pair code to your bot
+    h telegram           # status · h telegram pair (new code) · h telegram off (disconnect)
+
+Use a new bot made just for the harness: Telegram lets only one program read a bot's messages.
+Any message becomes a task; the answer comes back in the chat. Follow-ups within 60 minutes continue
+the same agent conversation. `/new` starts fresh, `/via gemini …` picks the model, `@~/folder …` works
+in a folder. Also `/status`, `/tasks`, `/show N`, `/work`, `/unfinished`. Scheduled briefs and
+auto-resumed sessions are forwarded to the chat too.
+
+What you'll see: 👀 on your message when it's received, 👌 and "typing…" while an agent works on it
+(Telegram doesn't let bots react with ✅). Answers arrive formatted (bold, code, lists, links; tables
+reshaped for a phone) and end with one line: model · time taken · task number. Long answers split at
+paragraph breaks. Failures say why in one sentence; `/show N` has the full log. If every subscription
+is busy you get one "⏸ I'll start this around …" note instead of silence.
+
+Locked down: the bot obeys only the chat paired with a one-time code (6 digits, 10 minutes, cancelled after
+5 wrong tries) and ignores everyone else. The token sits in `data/telegram-token` (owner-only, never in the vault).
+
+## WhatsApp: one person, read-only
+
+The harness can watch one person's messages in one WhatsApp group (say, your boss in the staff group) without ever talking to WhatsApp, so there's no ban risk. Once a minute it copies WhatsApp for Mac's local chat database, reads only that person's new messages, and deletes the copy. It can't reply or send anything.
+
+- **Forwarded:** each new message (and photo) shows up in your Telegram as `💬 <name> · <group>`.
+- **Flagged:** a no-tools Claude run reads them and pings `🚨 Urgent` or `↩️ Needs a reply` when it matters. Their words are treated as data, never as orders.
+- **Work:** when a message is real computer work, you get `🛠 Work from <name>` with **▶️ Do it / Skip** buttons. Nothing runs until you tap Do it; it then works in `~/Harness Projects/<org>` and can't send, post or spend.
+- **Daily summary** at `summaryAt` (default 18:00): what they said, asks and deadlines, what still needs a reply. Sent to Telegram and saved in `Harness/Briefs/`.
+
+**Setup:** copy `whatsapp.example.json` to `data/whatsapp.json` and fill it in (`label` = their name, `org` = their business, optional `workFolder`). To find the group's `chatJid` and the person's `memberJid`:
+
+```bash
+WA=~/Library/Group\ Containers/group.net.whatsapp.WhatsApp.shared/ChatStorage.sqlite
+sqlite3 -readonly "$WA" "SELECT ZPARTNERNAME, ZCONTACTJID FROM ZWACHATSESSION WHERE ZCONTACTJID LIKE '%@g.us'"
+sqlite3 -readonly "$WA" "SELECT DISTINCT m.ZMEMBERJID, m.ZCONTACTNAME FROM ZWAGROUPMEMBER m JOIN ZWACHATSESSION c ON m.ZCHATSESSION = c.Z_PK WHERE c.ZCONTACTJID = '<chatJid>'"
+```
+
+WhatsApp for Mac has to be open for new messages to arrive (you'll get one note a day if it's closed). If macOS blocks the read, give **node** Full Disk Access. To stop, delete `data/whatsapp.json`.
+
+## Safety defaults
+Claude runs with `acceptEdits`: it can edit files but not run shell commands unattended.
+Codex runs in `workspace-write`, sandboxed to the task folder. Gemini runs `agy` in `accept-edits` mode with per-run rules (never saved) that allow file writes only in the task folder and `Harness/`; shell commands are refused. Quota comes from `agy usage --json`, so a used-up Gemini is benched until Google's exact reset time. (Gemini CLI itself no longer accepts personal Google sign-ins.)
+Tasks only touch the folder you pass with `--in`.
+
+## Next phases
+2. ~~Work tracker across all projects and dashboard~~ (done)
+3. ~~Scheduled daily tasks, and automatically resuming limit-interrupted sessions~~ (done)
+4. ~~Chat from your phone (Telegram)~~ (done) · ~~self-written skills~~ (done) · ~~video and game making~~ (done)
+5. WhatsApp (last: unofficial, ban risk)
+
+## Sharing this
+
+Your private things stay out of git (see `.gitignore`): `data/` (Telegram token, database, logs, WhatsApp settings),
+`harness.config.json` (your vault path) and `memory/` (what it remembers about you). Someone who copies the repo
+signs in to their own Claude Code, Codex and Antigravity, sets up their own Telegram bot, and fills in the two example files.

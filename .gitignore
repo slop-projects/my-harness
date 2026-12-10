@@ -1,0 +1,9 @@
+# Private: your tokens, database, logs, chats, WhatsApp settings
+data/
+# Private: your vault path and personal settings
+harness.config.json
+# Private: what the harness remembers about you
+memory/
+node_modules/
+*.log
+.DS_Store

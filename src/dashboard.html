@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Work Tracker</title>
+<style>
+:root {
+  --bg: #f6f5f2; --panel: #ffffff; --ink: #1c1b19; --muted: #6d6a63; --line: #e4e1da;
+  --accent: #3b5bdb; --ok: #2f9e44; --warn: #d9480f; --stop: #a1611a; --chip: #efede8;
+  --mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141413; --panel: #1d1c1a; --ink: #ecebe7; --muted: #9b978f; --line: #2e2c29;
+    --accent: #7c95ff; --ok: #51cf66; --warn: #ff8a4c; --stop: #e0a458; --chip: #262522;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 -apple-system, BlinkMacSystemFont, "Inter", sans-serif; }
+main { max-width: 1100px; margin: 0 auto; padding: 28px 16px 60px; }
+header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px; margin-bottom: 22px; }
+h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 30px 0 10px; font-weight: 600; }
+.subs { display: flex; gap: 8px; flex-wrap: wrap; }
+.sub { background: var(--chip); border-radius: 999px; padding: 3px 10px 3px 8px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.dot.ok { background: var(--ok); } .dot.no { background: var(--warn); }
+.spacer { flex: 1; }
+select, button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .55; cursor: default; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.stat b { display: block; font-size: 22px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 10px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card .top { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.card .title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .ask { color: var(--muted); font-size: 13px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; gap: 8px; }
+.tag { font-size: 11px; border-radius: 6px; padding: 1px 7px; background: var(--chip); white-space: nowrap; }
+.tag.limit { color: var(--warn); } .tag.stopped { color: var(--stop); } .tag.error { color: var(--warn); }
+.tag.done { color: var(--ok); } .tag.running, .tag.queued, .tag.waiting { color: var(--accent); }
+.meta { color: var(--muted); font-size: 12px; }
+.tablewrap { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; min-width: 640px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.add { color: var(--ok); } .del { color: var(--warn); }
+.path { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.empty { color: var(--muted); padding: 14px; background: var(--panel); border: 1px dashed var(--line); border-radius: 12px; }
+.err { color: var(--warn); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Work tracker</h1>
+    <div class="subs" id="subs"></div>
+    <div class="spacer"></div>
+    <select id="days" aria-label="Time range">
+      <option value="1">Today</option><option value="7">7 days</option>
+      <option value="14" selected>14 days</option><option value="30">30 days</option><option value="90">90 days</option>
+    </select>
+    <button id="refresh">Rescan</button>
+  </header>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>Left unfinished</h2>
+  <div id="unfinished" class="cards"></div>
+
+  <h2>Projects</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Project</th><th>Sessions</th><th>Prompts</th><th>Lines</th><th>Git</th><th>Last active</th></tr></thead>
+    <tbody id="projects"></tbody>
+  </table></div>
+
+  <h2>Harness queue</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>#</th><th>Task</th><th>Status</th><th>Ran on</th><th>Updated</th></tr></thead>
+    <tbody id="tasks"></tbody>
+  </table></div>
+
+  <h2>Recent sessions</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Session</th><th>Project</th><th>Tool</th><th>State</th><th>Last active</th></tr></thead>
+    <tbody id="recent"></tbody>
+  </table></div>
+</main>
+<script>
+const TOKEN = "__TOKEN__";
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const ago = (ms) => { if (!ms) return "—"; const s = (Date.now() - ms) / 1000; if (s < 60) return "just now"; if (s < 3600) return Math.round(s / 60) + "m ago"; if (s < 86400) return Math.round(s / 3600) + "h ago"; return Math.round(s / 86400) + "d ago"; };
+const why = (s) => s.state === "limit" ? "usage limit" : s.state === "stopped" ? "you stopped it" : s.state === "error" ? "error" : s.state === "open" ? "no reply" : s.state;
+const tool = (s) => ({ claude: "Claude Code", codex: "Codex", gemini: "Gemini", harness: "Harness" }[s] ?? s);
+try { const d = localStorage.getItem("days"); if (d) $("days").value = d; } catch {}
+
+async function load() {
+  $("refresh").disabled = true; $("refresh").textContent = "Scanning…";
+  try {
+    const r = await fetch("/api/work?days=" + $("days").value);
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    render(d);
+  } catch (e) {
+    $("stats").innerHTML = `<div class="empty err">Couldn't load: ${esc(e.message)}</div>`;
+  } finally { $("refresh").disabled = false; $("refresh").textContent = "Rescan"; }
+}
+
+function render(d) {
+  $("subs").innerHTML = d.providers.map((p) => `<span class="sub" title="${esc(p.why)}"><span class="dot ${p.ok ? "ok" : "no"}"></span>${esc(p.name)}</span>`).join("");
+  const sum = (k) => d.projects.reduce((a, p) => a + (p[k] || 0), 0);
+  $("stats").innerHTML = [
+    [d.projects.length, "projects active"], [sum("sessions"), "sessions"], [sum("turns"), "prompts"],
+    ["+" + sum("lines_added").toLocaleString(), "lines written"], [d.unfinished.length, "left unfinished"],
+  ].map(([v, l]) => `<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+  $("unfinished").innerHTML = d.unfinished.length ? d.unfinished.map((s) => `
+    <div class="card">
+      <div class="top"><span class="title" title="${esc(s.title || s.first_prompt)}">${esc(s.title || s.first_prompt || "Untitled")}</span><span class="tag ${s.state}">${why(s)}</span></div>
+      <div class="ask">Last ask: ${esc(s.last_prompt)}</div>
+      <div class="meta">${esc(s.label)} · ${tool(s.source)} · ${ago(s.last_activity)}${s.reset_at ? " · reset " + new Date(s.reset_at).toLocaleString() : ""}</div>
+      <div class="foot"><span class="path">${esc(s.session_id.slice(0, 8))}</span><button class="primary" data-resume="${esc(s.session_id)}">Resume in background</button></div>
+    </div>`).join("") : `<div class="empty">Nothing left hanging in this range.</div>`;
+
+  $("projects").innerHTML = d.projects.map((p) => `<tr>
+    <td><div>${esc(p.label)}</div>${p.roots[0] && p.roots[0].replace(/^\/Users\/[^/]+/, "~") !== p.label ?`<div class="path">${esc(p.roots[0].replace(/^\/Users\/[^/]+/, "~"))}</div>` : ""}</td>
+    <td class="num">${p.sessions}${p.unfinished ? ` <span class="tag limit">${p.unfinished} open</span>` : ""}</td>
+    <td class="num">${p.turns}</td>
+    <td class="num"><span class="add">+${p.lines_added.toLocaleString()}</span> <span class="del">−${p.lines_removed.toLocaleString()}</span></td>
+    <td>${p.git ? `${esc(p.git.branch || "detached")}<div class="meta">${p.git.commits_7d} commits/7d${p.git.dirty ? ` · ${p.git.dirty} uncommitted` : ""}</div>` : `<span class="meta">—</span>`}</td>
+    <td class="num">${ago(p.last_activity)}</td></tr>`).join("") || `<tr><td colspan="6" class="meta">No activity in this range.</td></tr>`;
+
+  $("tasks").innerHTML = d.tasks.map((t) => `<tr>
+    <td class="num">${t.id}</td><td>${t.origin && t.origin.startsWith("schedule:") ? "🕗 " + esc(t.origin.slice(9)) : t.origin === "auto-resume" ? "🔁 Resume after usage limit" : esc(t.prompt.slice(0, 120))}<div class="path">${esc(t.cwd.replace(/^\/Users\/[^/]+/, "~"))}</div></td>
+    <td><span class="tag ${t.status}">${t.status}</span></td><td>${esc(t.provider || "—")}</td><td class="num">${ago(t.updated_at)}</td></tr>`).join("")
+    || `<tr><td colspan="5" class="meta">No harness tasks yet. Try: h do "…"</td></tr>`;
+
+  $("recent").innerHTML = d.recent.map((s) => `<tr>
+    <td>${esc((s.title || s.first_prompt || "Untitled").slice(0, 90))}</td><td>${esc(s.label)}</td><td>${tool(s.source)}</td>
+    <td><span class="tag ${s.state === "finished" ? "done" : s.state}">${s.state === "finished" ? "done" : why(s)}</span></td>
+    <td class="num">${ago(s.last_activity)}</td></tr>`).join("");
+}
+
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-resume]");
+  if (!b) return;
+  b.disabled = true; b.textContent = "Queuing…";
+  const r = await fetch("/api/resume/" + encodeURIComponent(b.dataset.resume), { method: "POST", headers: { "x-harness-token": TOKEN } });
+  const d = await r.json();
+  b.textContent = d.task ? `Queued as #${d.task}` : "Failed";
+  if (d.task) load();
+});
+$("refresh").onclick = load;
+$("days").onchange = () => { try { localStorage.setItem("days", $("days").value); } catch {} load(); };
+load();
+setInterval(load, 120000);
+</script>
+</body>
+</html>

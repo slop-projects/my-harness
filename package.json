@@ -1,0 +1,8 @@
+{
+  "name": "my-harness",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Personal agent manager that routes tasks across your Claude, ChatGPT (Codex) and Gemini subscriptions",
+  "bin": { "h": "./bin/h" },
+  "engines": { "node": ">=23.6" }
+}
