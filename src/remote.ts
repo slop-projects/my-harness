@@ -88,7 +88,7 @@ export const remoteState = () => state;
 /** Runs inside the daemon. Does nothing until `h remote setup` has written data/remote.json. */
 export async function runRemote(say: (m: string) => void) {
   const { snapshot, runAction } = await import("./dashboard.ts");
-  let lastSig = "", lastPush = 0, lastErr = "";
+  let lastSig = "", lastPush = 0, lastErr = "", quickUntil = 0;
   const report = (e: unknown) => { const m = String((e as Error)?.message ?? e); if (m !== lastErr) say(`remote dashboard: ${m}`); lastErr = m; state.error = m; };
   for (;;) {
     const c = loadRemote();
@@ -100,7 +100,8 @@ export async function runRemote(say: (m: string) => void) {
         for (const it of items.slice(0, 20)) {
           try {
             const a = readAction(c, it);
-            const r = await runAction({ type: a.type, session: a.session, prompt: a.prompt, via: a.via } as any, "dashboard");
+            const { ts: _t, nonce: _n, ...action } = a;
+            const r = await runAction(action, "dashboard");
             say(`remote dashboard: ${a.type}${r.task ? ` → task #${r.task}` : ""}${r.error ? ` (${r.error})` : ""}`);
             acted = true;
           } catch (e) { say(`remote dashboard: ignored an action (${(e as Error).message})`); }
@@ -111,10 +112,12 @@ export async function runRemote(say: (m: string) => void) {
           await pushSnapshot(c, snap);
           lastSig = sig; lastPush = state.lastPush = Date.now();
         }
+        if (acted) quickUntil = Date.now() + 3 * 60_000;
         if (lastErr) say("remote dashboard: connected again");
         lastErr = state.error = "";
       } catch (e) { report(e); }
     }
-    await new Promise((r) => setTimeout(r, 30_000));
+    // Every 15 s normally; every 4 s for 3 minutes after the page asks for something, so follow-ups feel instant.
+    await new Promise((r) => setTimeout(r, Date.now() < quickUntil ? 4_000 : 15_000));
   }
 }

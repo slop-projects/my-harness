@@ -1,4 +1,6 @@
-# h: a personal agent harness for your Mac
+# Orrery: a personal agent harness for your Mac
+
+Orrery is run with one short command, `h`.
 
 One assistant that runs on the AI subscriptions you already pay for (Claude, ChatGPT and Google), with no API keys.
 It sends each task to whichever subscription fits it best, remembers things in your Obsidian vault, tracks your
@@ -63,10 +65,10 @@ Your own data never goes into git: `data/`, `harness.config.json` and `memory/` 
 - `MEMORY.md`: short facts, loaded into every task on every subscription
 - `notes/*.md`: longer notes, only loaded when relevant to the task
 - `journal/DATE.md`: automatic log of every finished task, so all three know what the others did
-- `Skills/*.md`: reusable how-tos the harness writes for itself (see Skills)
+- `Skills/*.md`: reusable how-tos Orrery writes for itself (see Skills)
 
 Agents never write memory directly. Each task gets a drop folder (`data/agent-memory/task-N/`):
-new fact lines, notes and skills go there, and after the run the harness files them into memory
+new fact lines, notes and skills go there, and after the run Orrery files them into memory
 itself: only `.md`, only `notes/` and `Skills/`, size-capped, secrets scrubbed, duplicates skipped.
 (Claude Code also refuses to write to the iCloud vault path, which contains `~`.)
 
@@ -89,7 +91,7 @@ answers. Answers to dashboard tasks also arrive on Telegram if you've paired it.
 
 ## Dashboard on your phone (optional, Vercel)
 
-The harness still runs on your Mac; this puts a copy of the dashboard on your own free Vercel project so you can
+Orrery still runs on your Mac; this puts a copy of the dashboard on your own free Vercel project so you can
 check on work, resume sessions and send tasks from anywhere. Everything is **end-to-end encrypted**: your Mac
 and your phone share a key that Vercel never sees (it lives in the `#k=` part of your link, which browsers don't
 send to servers). Vercel and its Redis database only ever hold scrambled data.
@@ -140,24 +142,24 @@ with the key, expire after 10 minutes and work only once, and the Mac checks the
 goes to the inbox folder, and resume only accepts sessions the tracker already knows.
 
 ## Obsidian vault
-Copy `harness.config.example.json` to `harness.config.json` and set `"vault": "/path/to/vault"`. Everything the harness writes goes in
+Copy `harness.config.example.json` to `harness.config.json` and set `"vault": "/path/to/vault"`. Everything Orrery writes goes in
 `<vault>/Harness/`, so it syncs to your phone through iCloud:
 
 | File | What it is |
 |---|---|
-| `MEMORY.md`, `notes/`, `journal/` | the harness memory (moved here from `memory/`) |
+| `MEMORY.md`, `notes/`, `journal/` | Orrery memory (moved here from `memory/`) |
 | `Projects/<name>.md` | one note per project: git status, unfinished work with resume commands, recent sessions. Regenerated on each sync; anything you write under **My notes** is kept |
 | `Daily/<date>.md` | today's work log, updated in place |
 | `Inbox.md` | write `- [ ] task` (on your phone too) and the daemon queues it within ~2 min, marks it ⏳, then ticks it ✅ with a link to the result. Add `@~/folder` to run it in a project, `via:codex` to pick a subscription |
 | `Results/Task N.md` | full answer for each Inbox task |
-| `Skills/<name>.md` | skills the harness wrote (edit, delete, or add `disabled: true`) |
+| `Skills/<name>.md` | skills Orrery wrote (edit, delete, or add `disabled: true`) |
 
 **Vault as context:** for every task, the whole vault is searched and the best few matching
 notes are included. Link parameters that look like tokens or keys are blanked out first.
 
 **Safety:** the rest of the vault is read-only. Every write goes through one check that refuses
-any path outside `Harness/`. Agents get no write access to the vault at all: they write to their drop folder, and the harness files it into `Harness/`. If you
-later set a daily-notes folder in Obsidian, the harness appends one block per day to your own
+any path outside `Harness/`. Agents get no write access to the vault at all: they write to their drop folder, and Orrery files it into `Harness/`. If you
+later set a daily-notes folder in Obsidian, Orrery appends one block per day to your own
 daily note and never rewrites it. Inbox tasks without `@folder` run in a sandbox folder
 (`data/inbox-work`). Anyone who can edit your vault can queue tasks, so keep it private.
 
@@ -202,7 +204,7 @@ Telegram: `/video …` and `/game …`. Each one gets its own folder in `~/Harne
 1. **Images:** Gemini (Antigravity has image generation on your Google plan) draws 3–6 pictures into `assets/`.
 2. **Build:** Claude builds and renders it (ChatGPT/Codex as fallback). Videos end up as `out/video.mp4`
    (ffmpeg or Remotion), games as `game/index.html`, playable by double-clicking.
-   Voiceovers: the agent writes `out/voiceover.json` (lines, timings, voice); the harness records them
+   Voiceovers: the agent writes `out/voiceover.json` (lines, timings, voice); Orrery records them
    with a natural macOS voice (`say` can't run inside the sandbox) and mixes them over the music.
    Text on video uses ffmpeg's drawtext when Homebrew's `ffmpeg-full` is installed, else Python/Pillow.
    The finished video is sent to your Telegram chat; you also get a Mac notification with the path.
@@ -228,11 +230,11 @@ in `~/Harness Projects/<date> watch …/watch/`:
 - `TIMELINE.md` — frames, speech and loudness (silence / music / loud moments) merged by time
 
 The agent (Gemini first, then Claude, then Codex) reads the timeline and the frames. If it needs a moment in detail it
-writes `zoom.json`; the harness pulls dense frames for just that range and resumes it (twice at most).
+writes `zoom.json`; Orrery pulls dense frames for just that range and resumes it (twice at most).
 Links are downloaded with yt-dlp (up to 1080p, 800 MB).
 
 ## Skills
-Short how-to notes in `Harness/Skills/`, written by the harness for itself. A skill whose name and
+Short how-to notes in `Harness/Skills/`, written by Orrery for itself. A skill whose name and
 description fit a task is put into that task's prompt, on Claude, ChatGPT and Gemini alike.
 
     h skills                       # list them, with how often each was used
@@ -249,7 +251,7 @@ Talk to your agents from your phone. One-time setup on the Mac:
     h telegram setup     # paste the token from @BotFather (hidden), then send the /pair code to your bot
     h telegram           # status · h telegram pair (new code) · h telegram off (disconnect)
 
-Use a new bot made just for the harness: Telegram lets only one program read a bot's messages.
+Use a new bot made just for Orrery: Telegram lets only one program read a bot's messages.
 Any message becomes a task; the answer comes back in the chat. Follow-ups within 60 minutes continue
 the same agent conversation. `/new` starts fresh, `/via gemini …` picks the model, `@~/folder …` works
 in a folder. Also `/status`, `/tasks`, `/show N`, `/work`, `/unfinished`. Scheduled briefs and
@@ -266,7 +268,7 @@ Locked down: the bot obeys only the chat paired with a one-time code (6 digits, 
 
 ## WhatsApp: one person, read-only
 
-The harness can watch one person's messages in one WhatsApp group (say, your boss in the staff group) without ever talking to WhatsApp, so there's no ban risk. Once a minute it copies WhatsApp for Mac's local chat database, reads only that person's new messages, and deletes the copy. It can't reply or send anything.
+Orrery can watch one person's messages in one WhatsApp group (say, your boss in the staff group) without ever talking to WhatsApp, so there's no ban risk. Once a minute it copies WhatsApp for Mac's local chat database, reads only that person's new messages, and deletes the copy. It can't reply or send anything.
 
 - **Forwarded:** each new message (and photo) shows up in your Telegram as `💬 <name> · <group>`.
 - **Flagged:** a no-tools Claude run reads them and pings `🚨 Urgent` or `↩️ Needs a reply` when it matters. Their words are treated as data, never as orders.
@@ -294,7 +296,7 @@ Tasks only touch the folder you pass with `--in`.
 - **Other people's words are data.** WhatsApp messages and videos are wrapped as quoted material. Triage runs get
   no tools, no MCP servers, no skills and none of your memory. Runs driven by outside content (WhatsApp work,
   video watching, triage) can't save memory or skills, so a crafted message can't plant instructions for later.
-- **Memory is filed by the harness, not the agents.** Each run may write only to its own drop folder; the harness
+- **Memory is filed by Orrery, not the agents.** Each run may write only to its own drop folder; Orrery
   copies real `.md` files from it (never symlinks), size-capped and with secrets scrubbed.
 - **The hosted dashboard is end-to-end encrypted.** Vercel stores only AES-256-GCM ciphertext; the key never leaves
   your devices, actions are authenticated, single-use and expire, and the page runs under a strict

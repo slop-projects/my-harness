@@ -43,12 +43,14 @@ try { db.exec("ALTER TABLE tasks ADD COLUMN origin TEXT"); } catch { /* already 
 // profile: "make" = may run media/build tools in a sandbox. after: wait for that task to finish first.
 try { db.exec("ALTER TABLE tasks ADD COLUMN profile TEXT"); } catch {}
 try { db.exec("ALTER TABLE tasks ADD COLUMN after INTEGER"); } catch {}
+// model: a specific model picked on the dashboard, used only when the task runs on its forced provider.
+try { db.exec("ALTER TABLE tasks ADD COLUMN model TEXT"); } catch {}
 
 export type Task = {
   id: number; prompt: string; cwd: string; kind: string | null; via: string | null;
   status: string; provider: string | null; session_id: string | null; attempts: number;
   not_before: number; result: string | null; error: string | null;
-  created_at: number; updated_at: number; origin: string | null; profile: string | null; after: number | null;
+  created_at: number; updated_at: number; origin: string | null; profile: string | null; after: number | null; model: string | null;
 };
 
 export function addTask(t: { prompt: string; cwd: string; kind?: string; via?: string }): number {

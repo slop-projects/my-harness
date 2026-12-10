@@ -3,15 +3,16 @@
 // Locally, actions need a token that's generated each launch and embedded in the page, and the server only
 // answers to 127.0.0.1/localhost, so other websites open in your browser can't read it or press its buttons.
 import { randomBytes, timingSafeEqual } from "node:crypto";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { INBOX_WORKDIR } from "./config.ts";
+import { DATA_DIR, INBOX_WORKDIR, VAULT_ON } from "./config.ts";
 import { addTask, cooldownUntil, listTasks, updateTask } from "./db.ts";
 import { PROVIDERS, readiness } from "./providers.ts";
-import { getSession, projectLabel, scan, summary } from "./tracker.ts";
+import { listSkills, skillRequestPrompt, skillUses } from "./skills.ts";
+import { getSession, projectLabel, renameProject, scan, summary } from "./tracker.ts";
 import { syncVault } from "./vault.ts";
 import { wake } from "./wake.ts";
 
@@ -21,6 +22,34 @@ export const RANGES = [1, 7, 14, 30] as const;
 const tilde = (p: string) => p.split(homedir()).join("~");
 let scanning: Promise<unknown> | null = null;
 export const rescan = () => (scanning ??= scan().then(() => syncVault()).finally(() => (scanning = null)));
+
+// Models the page offers when you long-press a subscription. Names are what each CLI's --model accepts.
+export const MODELS: Record<string, { id: string; label: string; note: string }[]> = {
+  claude: [
+    { id: "fable", label: "Fable", note: "Newest and strongest" },
+    { id: "opus", label: "Opus", note: "Deep work and long tasks" },
+    { id: "sonnet", label: "Sonnet", note: "Fast and capable" },
+    { id: "haiku", label: "Haiku", note: "Quickest, saves limits" },
+  ],
+  codex: [
+    { id: "gpt-6.2-sol", label: "GPT-6.2 Sol", note: "Newest" },
+    { id: "gpt-6.2-astra", label: "GPT-6.2 Astra", note: "Reasoning" },
+    { id: "gpt-6.1-terra", label: "GPT-6.1 Terra", note: "Balanced" },
+    { id: "gpt-6-luna", label: "GPT-6 Luna", note: "Quickest" },
+  ],
+  gemini: [
+    { id: "gemini-4-hydrogen-xhigh", label: "Hydrogen XHigh", note: "Most thinking" },
+    { id: "gemini-4-hydrogen-high", label: "Hydrogen High", note: "Strong" },
+    { id: "gemini-4-hydrogen-medium", label: "Hydrogen Medium", note: "Balanced" },
+    { id: "gemini-4-hydrogen-low", label: "Hydrogen Low", note: "Quickest" },
+  ],
+};
+
+// Money: what your agents and businesses earn and spend. Kept in data/money.json on this Mac only.
+export const MONEY_FILE = join(DATA_DIR, "money.json");
+type Entry = { id: string; at: number; business: string; kind: "income" | "spend"; amount: number; note: string };
+const readMoney = (): Entry[] => { try { const d = JSON.parse(readFileSync(MONEY_FILE, "utf8")); return Array.isArray(d?.entries) ? d.entries : []; } catch { return []; } };
+const writeMoney = (entries: Entry[]) => writeFileSync(MONEY_FILE, JSON.stringify({ entries }, null, 2));
 
 const cut = (t: string | null | undefined, n: number) => (t ?? "").slice(0, n);
 // Only what the page shows, so the hosted copy carries as little as possible.
@@ -41,14 +70,27 @@ export function snapshot() {
       recent: s.recent.map(slim),
     };
   }
+  const month = 30 * 86400e3;
+  const drafts = summary(365).unfinished.filter((x) => Date.now() - x.last_activity > month).slice(0, 60).map(slim);
+  const uses = skillUses();
   return {
     at: Date.now(),
+    models: MODELS,
+    drafts,
+    money: readMoney().sort((a, b) => b.at - a.at).slice(0, 500),
+    skills: listSkills().map((k) => ({ name: k.name, description: cut(k.description, 200), disabled: k.disabled, uses: uses.get(k.name)?.uses ?? 0 })),
+    connections: {
+      telegram: existsSync(join(DATA_DIR, "telegram-token")),
+      whatsapp: existsSync(join(DATA_DIR, "whatsapp.json")),
+      vault: VAULT_ON,
+      remote: existsSync(join(DATA_DIR, "remote.json")),
+    },
     providers: PROVIDERS.map((p) => {
       const r = readiness(p), cd = cooldownUntil(p.name);
       return { name: p.name, label: p.label, ok: r.ok && !cd, why: cd ? `resting until ${new Date(cd).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : r.ok ? "ready" : r.why };
     }),
     ranges,
-    tasks: listTasks(20).map((t) => ({
+    tasks: listTasks(60).map((t) => ({ model: t.model,
       id: t.id, prompt: tilde(t.prompt.slice(0, 400)), cwd: tilde(t.cwd), status: t.status, provider: t.provider, origin: t.origin,
       created_at: t.created_at, updated_at: t.updated_at, result: tilde((t.result ?? "").slice(0, 6000)), error: tilde((t.error ?? "").slice(0, 1500)),
     })),
@@ -57,8 +99,14 @@ export function snapshot() {
 
 export type Action =
   | { type: "resume"; session: string }
-  | { type: "task"; prompt: string; via?: string }
-  | { type: "rescan" };
+  | { type: "task"; prompt: string; via?: string; model?: string }
+  | { type: "rescan" }
+  | { type: "rename"; root: string; name: string }
+  | { type: "money-add"; business: string; kind: string; amount: number; note?: string; at?: number }
+  | { type: "money-del"; id: string }
+  | { type: "skill"; what: string };
+
+const str = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max) : "");
 
 /** Do one thing the page asked for. Input is checked here, whoever sent it. */
 export async function runAction(a: Action, origin = "dashboard"): Promise<{ task?: number; ok?: boolean; error?: string }> {
@@ -78,9 +126,44 @@ export async function runAction(a: Action, origin = "dashboard"): Promise<{ task
     if (!prompt || prompt.length > 4000) return { error: "write a task (up to 4000 characters)" };
     const via = a.via && a.via !== "auto" ? a.via : undefined;
     if (via && !PROVIDERS.some((p) => p.name === via)) return { error: "unknown model" };
+    const model = via && a.model ? a.model : undefined;
+    if (model && !MODELS[via!]?.some((m) => m.id === model)) return { error: "unknown model" };
     mkdirSync(INBOX_WORKDIR, { recursive: true });
     const id = addTask({ prompt, cwd: INBOX_WORKDIR, via });
-    updateTask(id, { origin } as any);
+    updateTask(id, { origin, model: model ?? null } as any);
+    wake();
+    return { task: id };
+  }
+  if (a?.type === "rename") {
+    const root = str(a.root, 500).replace(/^~(?=\/|$)/, homedir()), name = str(a.name, 60);
+    if (!summary(365).projects.some((p) => p.roots.includes(root))) return { error: "no such project" };
+    renameProject(root, name);
+    return { ok: true };
+  }
+  if (a?.type === "money-add") {
+    const business = str(a.business, 60) || "Personal", note = str(a.note, 200);
+    const amount = Math.round(Number(a.amount) * 100) / 100;
+    if (a.kind !== "income" && a.kind !== "spend") return { error: "pick money in or money out" };
+    if (!Number.isFinite(amount) || amount <= 0 || amount > 1e9) return { error: "enter an amount above 0" };
+    const at = Number.isFinite(a.at) && a.at! > 0 && a.at! < Date.now() + 86400e3 ? Number(a.at) : Date.now();
+    const entries = readMoney();
+    if (entries.length >= 5000) return { error: "the ledger is full (5,000 entries)" };
+    entries.push({ id: randomBytes(6).toString("hex"), at, business, kind: a.kind, amount, note });
+    writeMoney(entries);
+    return { ok: true };
+  }
+  if (a?.type === "money-del") {
+    const entries = readMoney(), left = entries.filter((e) => e.id !== a.id);
+    if (left.length === entries.length) return { error: "no such entry" };
+    writeMoney(left);
+    return { ok: true };
+  }
+  if (a?.type === "skill") {
+    const what = str(a.what, 300);
+    if (!what) return { error: "say what the skill is for" };
+    mkdirSync(INBOX_WORKDIR, { recursive: true });
+    const id = addTask({ prompt: skillRequestPrompt(what), cwd: INBOX_WORKDIR, kind: "writing" });
+    updateTask(id, { origin: "skill" } as any);
     wake();
     return { task: id };
   }

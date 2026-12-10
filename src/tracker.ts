@@ -2,12 +2,13 @@
 // into the harness database, grouped by project. Only files that changed since the
 // last scan are re-read, so rescans are fast.
 import { spawnSync } from "node:child_process";
-import { createReadStream, existsSync, readdirSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { createInterface } from "node:readline";
 import { DatabaseSync } from "node:sqlite";
 import { fileURLToPath } from "node:url";
+import { DATA_DIR } from "./config.ts";
 import { db } from "./db.ts";
 import { parseReset } from "./providers.ts";
 
@@ -305,12 +306,33 @@ function scanGit() {
 
 // ---------- queries for the CLI and dashboard ----------
 const SCRATCH_RE = /\/Library\/Application Support\/Claude\/scratch-workspaces\//;
+// Friendly names: data/project-names.json maps a folder to a name (the dashboard's Rename writes it).
+export const NAMES_FILE = join(DATA_DIR, "project-names.json");
+let names: { at: number; map: Record<string, string> } = { at: -1, map: {} };
+export function projectNames(): Record<string, string> {
+  try {
+    const at = statSync(NAMES_FILE).mtimeMs;
+    if (at !== names.at) names = { at, map: JSON.parse(readFileSync(NAMES_FILE, "utf8")) ?? {} };
+  } catch { names = { at: -1, map: {} }; }
+  return names.map;
+}
+export function renameProject(root: string, name: string) {
+  const map = { ...projectNames() };
+  if (name) map[root] = name; else delete map[root];
+  writeFileSync(NAMES_FILE, JSON.stringify(map, null, 2));
+}
+const title = (s: string) => s.replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().replace(/^./, (c) => c.toUpperCase());
 export function projectLabel(root: string | null): string {
-  if (!root) return "(unknown)";
+  if (!root) return "Unknown folder";
+  const named = projectNames()[root];
+  if (named) return named;
   if (SCRATCH_RE.test(root)) return "No-folder sessions";
   if (/\/OpenBot\/Agents\//.test(root)) return "OpenBot agents";
-  if (root.startsWith("/private/tmp") || root.startsWith("/tmp")) return "Temp folders";
-  return root.replace(homedir(), "~");
+  if (root.startsWith("/private/tmp") || root.startsWith("/tmp") || root.includes("/data/agent-memory/") || root.endsWith("/data/inbox-work")) return "Scratch and temp";
+  const made = /\/Harness Projects\/\d{4}-\d\d-\d\d (\w+) (.+)$/.exec(root);
+  if (made) return `${title(made[1])}: ${made[2]}`;
+  if (root === homedir()) return "Home folder";
+  return title(basename(root));
 }
 
 export type ProjectSummary = {

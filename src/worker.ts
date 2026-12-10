@@ -87,6 +87,7 @@ export async function processOne(log: Log = console.log): Promise<Task | undefin
     prompt, cwd: task.cwd, stage, // Triage reads someone else's words: give it none of your memory or vault notes, so a crafted message can't pull them out.
     context: task.profile === "triage" ? "" : buildContext(task.prompt, stage ?? null),
     resumeSession: sameProvider ? task.session_id! : undefined, profile: task.profile,
+    model: task.model && task.via === p.name ? task.model : undefined,
   });
   // An agent watching a video can ask for a closer look (zoom.json): pull dense frames and resume it, at most twice.
   for (let round = 0; task.profile === "watch" && res.outcome === "ok" && res.sessionId && round < 2; round++) {

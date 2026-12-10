@@ -6,7 +6,7 @@ import { PROVIDERS, readiness } from "./providers.ts";
 import { classifyKind, route, type Kind } from "./router.ts";
 import { processOne } from "./worker.ts";
 
-const HELP = `h — your personal agent harness
+const HELP = `h — Orrery, your personal agent harness
 
   h do "<task>" [--in DIR] [--via claude|codex|gemini] [--kind code|research|writing|quick|media]
                          queue a task and run it now, printing the answer
@@ -21,9 +21,9 @@ const HELP = `h — your personal agent harness
   h remember "<fact>"    add a fact to long-term memory
   h make video "<idea>"  make a short video (h make game "<idea>" for a browser game)
   h watch <file|link> "<question>"  an agent watches a video (frames + transcript) and answers
-  h skills               list the skills the harness has written
+  h skills               list the skills Orrery has written
   h skill "<what>"       ask it to write a skill for something
-  h telegram [setup|pair|off]  chat with the harness from your phone
+  h telegram [setup|pair|off]  chat with Orrery from your phone
 
   Work tracker
   h work [days]          what you worked on across all projects, and what was left unfinished
@@ -83,14 +83,14 @@ switch (cmd) {
       const pid = Number(readFileSync(pidFile, "utf8"));
       let alive = false;
       try { process.kill(pid, 0); alive = pid !== process.pid; } catch {}
-      if (alive) { console.error(`A harness daemon is already running (pid ${pid}). Stop it first, or use \`h logs\`.`); process.exit(1); }
+      if (alive) { console.error(`Orrery is already running (pid ${pid}). Stop it first, or use \`h logs\`.`); process.exit(1); }
     }
     writeFileSync(pidFile, String(process.pid));
     const cleanup = () => { try { if (readFileSync(pidFile, "utf8") === String(process.pid)) unlinkSync(pidFile); } catch {} process.exit(0); };
     process.on("SIGINT", cleanup); process.on("SIGTERM", cleanup);
     const n = recoverStale();
     if (n) console.log(`recovered ${n} interrupted task(s)`);
-    console.log(`harness daemon running — checking the queue every ${POLL_SECONDS}s (Ctrl+C to stop)`);
+    console.log(`Orrery running — checking the queue every ${POLL_SECONDS}s (Ctrl+C to stop)`);
     const say = (m: string) => console.log(new Date().toLocaleTimeString(), m);
     const { scan } = await import("./tracker.ts");
     const { syncVault, vaultInfo } = await import("./vault.ts");
@@ -122,7 +122,7 @@ switch (cmd) {
     const sub = args[0] ?? "status";
     if (sub === "setup") {
       // The token is typed by you, hidden, and saved to an owner-only file. It never goes on screen or in logs.
-      console.log("1. In Telegram, message @BotFather, send /newbot, and pick a name.\n   Make a NEW bot just for the harness (a bot can only be read by one program).\n2. Paste the token BotFather gives you below (it stays hidden).");
+      console.log("1. In Telegram, message @BotFather, send /newbot, and pick a name.\n   Make a NEW bot just for Orrery (a bot can only be read by one program).\n2. Paste the token BotFather gives you below (it stays hidden).");
       let t: string;
       if (args.includes("--clipboard")) {
         // Read the token straight from the clipboard (copy it from Telegram first). It's never shown.
@@ -354,7 +354,7 @@ h remote off           stop sending and delete the key here`);
   case "skills": {
     const { listSkills, skillUses, SKILLS_DIR } = await import("./skills.ts");
     const all = listSkills(), uses = skillUses();
-    if (!all.length) console.log(`No skills yet. They appear in ${SKILLS_DIR} as the harness learns, or ask: h skill "<what>"`);
+    if (!all.length) console.log(`No skills yet. They appear in ${SKILLS_DIR} as Orrery learns, or ask: h skill "<what>"`);
     for (const s of all) console.log(`${s.disabled ? "○" : "●"} ${s.name.padEnd(32)} used ${String(uses.get(s.name)?.uses ?? 0).padStart(3)}×  ${s.description.slice(0, 70)}`);
     break;
   }

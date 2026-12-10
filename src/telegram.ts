@@ -1,4 +1,4 @@
-// Chat with the harness from your phone through your own Telegram bot.
+// Chat with Orrery from your phone through your own Telegram bot.
 // Security: the bot obeys exactly one private chat, paired with a one-time code you get from `h telegram pair`
 // on your Mac. Everyone else is ignored. The bot token lives in data/telegram-token (owner-only file, never
 // in the vault, never logged). Uses Telegram's official Bot API over HTTPS with long polling, no dependencies.
@@ -247,13 +247,13 @@ Follow-ups continue the same conversation for ${THREAD_MINUTES} min.
 
 /new <task> — start a fresh conversation
 /via claude|codex|gemini <task> — pick the model
-@~/folder <task> — work in a folder (default: the harness inbox folder)
+@~/folder <task> — work in a folder (default: the Orrery inbox folder)
 /status — which subscriptions are ready
 /tasks — recent tasks
 /show <n> — full result of task n
 /work — what you've been working on
 /unfinished — sessions that stopped early
-/skills — skills the harness has written
+/skills — skills Orrery has written
 /skill <what> — ask it to write a skill
 /watch <link> <question> — watch a video and answer (or send a video with the question as its caption)
 /video <idea> — make a short video
@@ -387,7 +387,7 @@ async function handle(msg: any, log: (m: string) => void) {
     kv.set("tg_owner", chatId);
     kv.del("tg_pair_code");
     log(`telegram: paired with chat ${chatId}`);
-    await send(chatId, `Paired. This chat now controls your harness.\n\n${HELP}`);
+    await send(chatId, `Paired. This chat now controls Orrery.\n\n${HELP}`);
   } else {
     const fails = Number(kv.get("tg_pair_fails") ?? 0) + 1;
     kv.set("tg_pair_fails", fails);
@@ -471,7 +471,7 @@ export async function runTelegram(log: (m: string) => void) {
     } catch (e: any) {
       if (e.name === "TimeoutError" || e.name === "AbortError") continue; // a long-poll that stalled: just poll again
       log(e.code === 409
-        ? "telegram: another program is reading this bot's messages (each bot can only have one). Use a bot just for the harness."
+        ? "telegram: another program is reading this bot's messages (each bot can only have one). Use a bot just for Orrery."
         : `telegram: ${e.message}`);
       if (e.code === 401) { announced = ""; log("telegram: token rejected — run `h telegram setup` again"); }
       await new Promise((r) => setTimeout(r, e.code === 409 ? 60e3 : 10e3));
