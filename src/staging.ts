@@ -14,6 +14,10 @@ import { redact, remember } from "./memory.ts";
 import { writeHarness } from "./vault.ts";
 
 export const STAGE_ROOT = join(DATA_DIR, "agent-memory");
+// Runs driven by someone else's content (a WhatsApp message, a video, a triage) can't save memory or skills:
+// a crafted message could otherwise plant a "fact" or skill that steers every later run.
+export const UNTRUSTED_PROFILES = new Set(["triage", "watch", "wa-work"]);
+export const canSaveMemory = (profile?: string | null) => !UNTRUSTED_PROFILES.has(profile ?? "");
 const FACTS = "MEMORY-new-facts.md";
 const SUBDIRS = ["notes", "Skills"];
 const MAX_BYTES = 64 * 1024;

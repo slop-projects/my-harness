@@ -4,7 +4,7 @@
 import { DEFAULT_COOLDOWN_MIN, MAX_ATTEMPTS } from "./config.ts";
 import { claimNext, cooldownUntil, getTask, logRun, setCooldown, updateTask, type Task } from "./db.ts";
 import { buildContext, journal } from "./memory.ts";
-import { importStaged, makeStage } from "./staging.ts";
+import { canSaveMemory, importStaged, makeStage } from "./staging.ts";
 import { classifyKind, route, type Kind } from "./router.ts";
 import { PROVIDERS, collectAgyImages } from "./providers.ts";
 import { existsSync, writeFileSync } from "node:fs";
@@ -82,7 +82,8 @@ export async function processOne(log: Log = console.log): Promise<Task | undefin
   log(`#${task.id} [${kind}] → ${p.name}${sameProvider ? " (resuming session)" : ""}: ${task.prompt.slice(0, 80)}`);
   const started = Date.now();
   const res = await p.run({
-    prompt, cwd: task.cwd, context: buildContext(task.prompt, makeStage(task.id)),
+    prompt, cwd: task.cwd, // Triage reads someone else's words: give it none of your memory or vault notes, so a crafted message can't pull them out.
+    context: task.profile === "triage" ? "" : buildContext(task.prompt, canSaveMemory(task.profile) ? makeStage(task.id) : null),
     resumeSession: sameProvider ? task.session_id! : undefined, profile: task.profile,
   });
   // An agent watching a video can ask for a closer look (zoom.json): pull dense frames and resume it, at most twice.

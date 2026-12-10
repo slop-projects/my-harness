@@ -95,7 +95,7 @@ export function redact(t: string): string {
 }
 
 /** The context block prepended to every task, whichever provider runs it. */
-export function buildContext(prompt: string, stage: string): string {
+export function buildContext(prompt: string, stage: string | null): string {
   const parts = ["## Your memory (from the harness)", readFileSync(INDEX, "utf8").trim()];
   const notes = searchNotes(prompt);
   if (notes.length) {
@@ -106,7 +106,7 @@ export function buildContext(prompt: string, stage: string): string {
   if (j.trim()) parts.push("## Recent work (journal)", j);
   parts.push(skillsContext(prompt));
   if (VAULT_ON) parts.push(`## Vault rule\nThe user's Obsidian vault is at ${VAULT}. It is READ-ONLY for you: never create, edit, move or delete anything in it.`);
-  parts.push(memoryRules(stage));
+  parts.push(stage ? memoryRules(stage) : "## Memory\nThis run can't save memory, notes or skills. Don't try.");
   return parts.join("\n\n");
 }
 

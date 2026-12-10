@@ -22,12 +22,20 @@ export function serveDashboard(port: number) {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://x");
     const json = (code: number, body: unknown) => { res.writeHead(code, { "content-type": "application/json" }); res.end(JSON.stringify(body)); };
+    // Only answer to this machine by its own name. Stops a web page from reaching the dashboard through
+    // DNS rebinding (an attacker's domain pointing at 127.0.0.1) and from sending actions cross-site.
+    const okHosts = [`127.0.0.1:${port}`, `localhost:${port}`];
+    if (!okHosts.includes(String(req.headers.host ?? ""))) return json(421, { error: "wrong host" });
+    const origin = req.headers.origin;
+    if (req.method !== "GET" && origin !== undefined && !okHosts.some((h) => origin === `http://${h}`)) return json(403, { error: "wrong origin" });
     try {
       if (req.method === "GET" && url.pathname === "/") {
-        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
+        res.writeHead(200, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "x-frame-options": "DENY", "content-security-policy": "frame-ancestors 'none'" });
         return res.end(readFileSync(PAGE, "utf8").replace("__TOKEN__", token));
       }
+      const tokenOk = () => { const sent = Buffer.from(String(req.headers["x-harness-token"] ?? "")); return sent.length === tokenBuf.length && timingSafeEqual(sent, tokenBuf); };
       if (req.method === "GET" && url.pathname === "/api/work") {
+        if (!tokenOk()) return json(403, { error: "bad token" });
         await rescan();
         const days = Number(url.searchParams.get("days") ?? 14);
         const s = summary(days);
@@ -41,8 +49,7 @@ export function serveDashboard(port: number) {
         });
       }
       if (req.method === "POST") {
-        const sent = Buffer.from(String(req.headers["x-harness-token"] ?? ""));
-        if (sent.length !== tokenBuf.length || !timingSafeEqual(sent, tokenBuf)) return json(403, { error: "bad token" });
+        if (!tokenOk()) return json(403, { error: "bad token" });
         const m = url.pathname.match(/^\/api\/resume\/([\w-]+)$/);
         if (m) {
           const s = getSession(m[1]);

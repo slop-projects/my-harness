@@ -104,7 +104,7 @@ try { const d = localStorage.getItem("days"); if (d) $("days").value = d; } catc
 async function load() {
   $("refresh").disabled = true; $("refresh").textContent = "Scanning…";
   try {
-    const r = await fetch("/api/work?days=" + $("days").value);
+    const r = await fetch("/api/work?days=" + $("days").value, { headers: { "x-harness-token": TOKEN } });
     const d = await r.json();
     if (d.error) throw new Error(d.error);
     render(d);
