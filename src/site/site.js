@@ -24,6 +24,7 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
     copilot: { name: "Copilot", r: 0.46, slot: 2 },
   };
   Object.values(P).forEach((p, i) => Object.assign(p, { color: "", awake: p.awake ?? true, base: p.slot * (Math.PI * 2 / 7) + 0.6, a: 0, sway: 0.7 + i * 0.13 }));
+  const RINGS = [...new Set(Object.values(P).map((p) => p.r))];
   const OUTER = 0.46, TURN = 0.00009, SWAY = 0.16; // SWAY stays well under half a slot (0.45 rad)
   const JOBS = [
     ["gemini", "Research laptops for school"],
@@ -39,19 +40,32 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
     ["cursor", "Suggest a cleaner layout for this page"],
     ["grok", "Ask Grok: what are people saying about the update?"],
   ];
+  // Each plan's mark, the same glyphs the dashboard uses (16-unit grid). "s" = stroked, "f" = filled.
+  const GLYPH = {
+    claude: [["s", "M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2"]],
+    codex: [["s", "M8 1.8 13.4 4.9v6.2L8 14.2 2.6 11.1V4.9z"], ["f", "M9.6 8a1.6 1.6 0 1 1-3.2 0 1.6 1.6 0 1 1 3.2 0z"]],
+    gemini: [["f", "M8 1c.6 3.6 3.4 6.4 7 7-3.6.6-6.4 3.4-7 7-.6-3.6-3.4-6.4-7-7 3.6-.6 6.4-3.4 7-7z"]],
+    copilot: [["s", "M8.4 8a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0zM14 8a3.2 3.2 0 1 1-6.4 0 3.2 3.2 0 1 1 6.4 0z"]],
+    cursor: [["s", "M8 2 14 13H2z"]],
+    grok: [["s", "M13.8 8a5.8 5.8 0 1 1-11.6 0 5.8 5.8 0 1 1 11.6 0zM11.6 3.2 4.4 12.8"]],
+    ollama: [["s", "M14 8a6 6 0 1 1-12 0 6 6 0 1 1 12 0z"], ["f", "M10.4 8a2.4 2.4 0 1 1-4.8 0 2.4 2.4 0 1 1 4.8 0z"]],
+  };
+  for (const k in GLYPH) GLYPH[k] = GLYPH[k].map(([m, path]) => [m, new Path2D(path)]);
   const sphere = [];
   for (let i = 0, N = 360; i < N; i++) { const y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), t = i * 2.399963; sphere.push([Math.cos(t) * r, y, Math.sin(t) * r]); }
   let W = 0, H = 0, d = 1, spin = 0, last = 0, jobI = 1, nextJob = 1800, clock = 0, cycle = 0, turn = 0;
   const flights = [], waiting = [];
-  const TILT = 0.5, CYCLE = 26000, WAKE = 11000;
+  const CYCLE = 26000, WAKE = 11000;
+  let TILT = 0.5; // flattened further on wide stages so the outer orbit and its label fit the height
 
   function size() {
     d = Math.min(2, devicePixelRatio || 1);
     W = cv.width = Math.round(cv.clientWidth * d); H = cv.height = Math.round(cv.clientHeight * d);
     for (const k of Object.keys(P)) P[k].color = css("--" + k) || "#ccc";
+    TILT = Math.min(0.5, (0.78 * H) / unit());
   }
-  const center = () => [W / 2, H * 0.5];
-  const unit = () => Math.min(W, H * 1.2);
+  const center = () => [W / 2, H * 0.46];
+  const unit = () => Math.min(W, H * 2);
   function pos(p) {
     const [cx, cy] = center(), R = unit() * p.r;
     return [cx + Math.cos(p.a) * R, cy + Math.sin(p.a) * R * TILT, Math.sin(p.a)];
@@ -60,7 +74,7 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
     const li = document.createElement("li");
     if (p) li.dataset.p = p;
     if (cls) li.className = cls;
-    li.innerHTML = "<i></i>";
+    li.innerHTML = p ? `<svg class="i g" aria-hidden="true"><use href="#p-${p}"/></svg>` : "<i></i>";
     li.append(text);
     feed.append(li);
     while (feed.children.length > 3) feed.firstElementChild.remove();
@@ -90,16 +104,19 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
       ctx.fillRect(cx + x * R - s / 2, cy + y * R - s / 2, s, s);
     }
     ctx.fillStyle = "rgba(201,204,205,.9)"; ctx.font = `500 ${12 * d}px -apple-system, system-ui, sans-serif`; ctx.textAlign = "center";
-    ctx.fillText("Your Mac", cx, cv.clientWidth < 600 ? cy + unit() * OUTER * TILT + 30 * d : cy + R + 20 * d); // narrow: under the outer orbit, clear of planet labels
+    ctx.fillText("Your Mac", cx, cy + unit() * OUTER * TILT + 30 * d); // under the outer orbit, clear of the inner planets' labels
   }
   function drawPlanet(k) {
-    const p = P[k], [x, y] = pos(p), r = 7.5 * d;
-    ctx.globalAlpha = p.awake ? 1 : 0.35;
-    if (p.pulse > 0) { ctx.strokeStyle = p.color; ctx.lineWidth = 1.5 * d; ctx.globalAlpha = p.pulse; ctx.beginPath(); ctx.arc(x, y, r + (1 - p.pulse) * 18 * d, 0, 7); ctx.stroke(); ctx.globalAlpha = p.awake ? 1 : 0.35; }
-    const g = ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r);
-    g.addColorStop(0, "#fff"); g.addColorStop(0.35, p.color); g.addColorStop(1, p.color);
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-    ctx.globalAlpha = 1;
+    const p = P[k], [x, y] = pos(p), r = 12 * d, dim = p.awake ? 1 : 0.4;
+    if (p.pulse > 0) { ctx.strokeStyle = p.color; ctx.lineWidth = 1.5 * d; ctx.globalAlpha = p.pulse; ctx.beginPath(); ctx.arc(x, y, r + (1 - p.pulse) * 18 * d, 0, 7); ctx.stroke(); }
+    // A dark disc tinted with the plan's colour, a thin ring, and the plan's mark inside.
+    ctx.globalAlpha = 1; ctx.fillStyle = "rgba(10,11,12,.94)"; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    ctx.fillStyle = p.color; ctx.globalAlpha = 0.16 * dim; ctx.fill();
+    ctx.strokeStyle = p.color; ctx.globalAlpha = 0.6 * dim; ctx.lineWidth = 1.2 * d; ctx.stroke();
+    ctx.save(); ctx.translate(x, y); ctx.scale((13 * d) / 16, (13 * d) / 16); ctx.translate(-8, -8);
+    ctx.globalAlpha = dim; ctx.strokeStyle = ctx.fillStyle = p.color; ctx.lineWidth = 1.7; ctx.lineCap = ctx.lineJoin = "round";
+    for (const [m, path] of GLYPH[k]) m === "f" ? ctx.fill(path) : ctx.stroke(path);
+    ctx.restore(); ctx.globalAlpha = 1;
     ctx.textAlign = "left"; ctx.font = `600 ${13 * d}px -apple-system, system-ui, sans-serif`;
     ctx.fillStyle = p.awake ? "rgba(237,238,238,.95)" : "rgba(237,238,238,.5)";
     // Labels sit to the right of the planet, or to the left when that would leave the canvas.
@@ -134,10 +151,11 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
     ctx.clearRect(0, 0, W, H);
     const [cx, cy] = center(), U = unit();
     ctx.lineWidth = d;
-    for (const k in P) { ctx.strokeStyle = P[k].awake ? "rgba(168,192,216,.22)" : "rgba(168,192,216,.10)"; ctx.beginPath(); ctx.ellipse(cx, cy, U * P[k].r, U * P[k].r * TILT, 0, 0, 7); ctx.stroke(); }
+    ctx.strokeStyle = "rgba(168,192,216,.2)";
+    for (const r of RINGS) { ctx.beginPath(); ctx.ellipse(cx, cy, U * r, U * r * TILT, 0, 0, 7); ctx.stroke(); }
     const order = Object.keys(P).sort((a, b) => pos(P[a])[2] - pos(P[b])[2]);
     for (const k of order) if (pos(P[k])[2] < 0) drawPlanet(k);
-    drawSun(cx, cy, U * 0.085);
+    drawSun(cx, cy, Math.min(U * 0.085, U * TILT * 0.22 * 0.62)); // stays inside the innermost orbit
     for (const k of order) if (pos(P[k])[2] >= 0) drawPlanet(k);
     // waiting tasks circle close to the Mac
     waiting.forEach((w, i) => { w.t += dt; const a = w.t / 900 + i * 2; const x = cx + Math.cos(a) * U * 0.14, y = cy + Math.sin(a) * U * 0.14 * TILT; ctx.fillStyle = css("--wait") || "#F0C24B"; ctx.beginPath(); ctx.arc(x, y, 3.2 * d, 0, 7); ctx.fill(); });

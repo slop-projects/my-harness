@@ -216,7 +216,7 @@ A graphite-and-slate night with one steel-blue light, three planet hues for prov
 ### Named Rules
 **The One Light Rule.** Ice is the only accent that is not a provider or a state. If something is lit and it is not a planet or a status, it is ice.
 
-**The Planets Are Equals Rule.** The three provider hues share lightness and chroma (L 0.74 to 0.80, C 0.11 to 0.12). Never brighten one provider to make it the hero; prominence comes from state (awake vs resting), not hue.
+**The Planets Are Equals Rule.** The seven provider hues share lightness and chroma (L 0.74 to 0.80, C 0.11 to 0.12), and each provider is drawn with its own mark (spark, hexagon, four-point star, twin rings, triangle, slashed circle, ringed dot), never as a plain sphere. Never brighten one provider to make it the hero; prominence comes from state (awake vs resting), not hue.
 
 **The Signal Is State Rule.** Go, wait, info and stop mark status, money direction, or destructive intent only. A resting provider shows wait text, not a red planet.
 
