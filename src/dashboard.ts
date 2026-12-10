@@ -10,7 +10,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DATA_DIR, INBOX_WORKDIR, VAULT_ON } from "./config.ts";
 import { addTask, cooldownUntil, listTasks, updateTask } from "./db.ts";
-import { PROVIDERS, readiness } from "./providers.ts";
+import { PROVIDERS, ollamaModels, readiness } from "./providers.ts";
 import { listSkills, skillRequestPrompt, skillUses } from "./skills.ts";
 import { getSession, projectLabel, renameProject, scan, summary } from "./tracker.ts";
 import { syncVault } from "./vault.ts";
@@ -45,6 +45,23 @@ export const MODELS: Record<string, { id: string; label: string; note: string }[
   ],
 };
 
+/** Ollama's models are whatever you've downloaded, so ask it. */
+export function modelsFor(): typeof MODELS {
+  const have = ollamaModels() ?? [];
+  return { ...MODELS, ollama: have.map((id) => ({ id, label: id.replace(/:latest$/, ""), note: /deepseek/i.test(id) ? "DeepSeek, on this Mac" : "On this Mac" })) };
+}
+
+/** How to get each subscription's CLI, shown in Settings when it's missing. */
+const INSTALL: Record<string, string> = {
+  claude: "Install Claude Code, then run claude and /login.",
+  codex: "Install the ChatGPT app and sign in.",
+  gemini: "Install the Antigravity CLI, then run agy once.",
+  copilot: "Run: npm install -g @github/copilot, then copilot and /login.",
+  cursor: "Run: curl https://cursor.com/install -fsS | bash, then cursor-agent login.",
+  grok: "Run: curl -fsSL https://x.ai/cli/install.sh | bash, then grok to sign in.",
+  ollama: "Install the Ollama app from ollama.com, then: ollama pull deepseek-r1",
+};
+
 // Money: what your agents and businesses earn and spend. Kept in data/money.json on this Mac only.
 export const MONEY_FILE = join(DATA_DIR, "money.json");
 type Entry = { id: string; at: number; business: string; kind: "income" | "spend"; amount: number; note: string };
@@ -75,7 +92,7 @@ export function snapshot() {
   const uses = skillUses();
   return {
     at: Date.now(),
-    models: MODELS,
+    models: modelsFor(),
     drafts,
     money: readMoney().sort((a, b) => b.at - a.at).slice(0, 500),
     skills: listSkills().map((k) => ({ name: k.name, description: cut(k.description, 200), disabled: k.disabled, uses: uses.get(k.name)?.uses ?? 0 })),
@@ -87,7 +104,8 @@ export function snapshot() {
     },
     providers: PROVIDERS.map((p) => {
       const r = readiness(p), cd = cooldownUntil(p.name);
-      return { name: p.name, label: p.label, ok: r.ok && !cd, why: cd ? `resting until ${new Date(cd).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : r.ok ? "ready" : r.why };
+      return { name: p.name, label: p.label, installed: r.why !== "not installed", experimental: !!p.experimental, edits: p.edits !== false, install: INSTALL[p.name] ?? "",
+        ok: r.ok && !cd, why: cd ? `resting until ${new Date(cd).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : r.ok ? "ready" : r.why };
     }),
     ranges,
     tasks: listTasks(60).map((t) => ({ model: t.model,
@@ -127,7 +145,7 @@ export async function runAction(a: Action, origin = "dashboard"): Promise<{ task
     const via = a.via && a.via !== "auto" ? a.via : undefined;
     if (via && !PROVIDERS.some((p) => p.name === via)) return { error: "unknown model" };
     const model = via && a.model ? a.model : undefined;
-    if (model && !MODELS[via!]?.some((m) => m.id === model)) return { error: "unknown model" };
+    if (model && !modelsFor()[via!]?.some((m) => m.id === model)) return { error: "unknown model" };
     mkdirSync(INBOX_WORKDIR, { recursive: true });
     const id = addTask({ prompt, cwd: INBOX_WORKDIR, via });
     updateTask(id, { origin, model: model ?? null } as any);

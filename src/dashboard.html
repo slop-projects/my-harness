@@ -23,6 +23,7 @@
   --go: #4CC38A; --wait: #F0C24B; --info: #78AEF0; --stop: #F27A5E;
   --line: rgb(255 255 255 / .07); --line-2: rgb(255 255 255 / .13); --fill: rgb(255 255 255 / .035); --fill-2: rgb(255 255 255 / .07);
   --claude: oklch(0.74 0.12 50); --codex: oklch(0.80 0.11 168); --gemini: oklch(0.74 0.12 275);
+  --copilot: oklch(0.76 0.10 232); --cursor: oklch(0.86 0.02 250); --grok: oklch(0.74 0.12 335); --ollama: oklch(0.83 0.10 112);
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
   --mono: ui-monospace, "SF Mono", Menlo, monospace;
@@ -117,12 +118,14 @@ button { -webkit-tap-highlight-color: transparent; }
 .compose { --pc: var(--ice); width: min(780px, 100%); text-align: left; background: linear-gradient(180deg, rgb(255 255 255 / .05), rgb(255 255 255 / .018)); border: 1px solid var(--line-2); border-radius: 26px; padding: 6px; box-shadow: 0 30px 80px -30px rgb(0 0 0 / .8), inset 0 1px 0 rgb(255 255 255 / .06); transition: border-color .25s; }
 .compose:focus-within { border-color: color-mix(in oklab, var(--pc) 45%, transparent); }
 .compose[data-p="claude"] { --pc: var(--claude); } .compose[data-p="codex"] { --pc: var(--codex); } .compose[data-p="gemini"] { --pc: var(--gemini); }
+.compose[data-p="copilot"] { --pc: var(--copilot); } .compose[data-p="cursor"] { --pc: var(--cursor); } .compose[data-p="grok"] { --pc: var(--grok); } .compose[data-p="ollama"] { --pc: var(--ollama); }
 .compose textarea { display: block; width: 100%; min-height: 92px; resize: none; border: 0; background: transparent; padding: 14px 16px 6px; line-height: 1.5; font-size: 16px; outline: none; field-sizing: content; max-height: 40vh; }
 .compose textarea::placeholder { color: var(--iron); }
 .bar { display: flex; align-items: center; gap: 8px; padding: 6px; }
 .models { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; min-width: 0; }
 .pill { --pc: var(--ice); appearance: none; display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent; border-radius: 999px; padding: 7px 13px 7px 10px; background: transparent; cursor: pointer; font-size: 13.5px; color: var(--pewter); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition: color .18s, background .18s, border-color .18s, transform .15s var(--out); }
 .pill[data-p="claude"] { --pc: var(--claude); } .pill[data-p="codex"] { --pc: var(--codex); } .pill[data-p="gemini"] { --pc: var(--gemini); }
+.pill[data-p="copilot"] { --pc: var(--copilot); } .pill[data-p="cursor"] { --pc: var(--cursor); } .pill[data-p="grok"] { --pc: var(--grok); } .pill[data-p="ollama"] { --pc: var(--ollama); }
 .pill:hover { color: var(--bone); background: var(--fill); }
 .pill:active { transform: scale(.97); }
 .pill[aria-checked="true"] { color: var(--chalk); background: color-mix(in oklab, var(--pc) 16%, transparent); border-color: color-mix(in oklab, var(--pc) 42%, transparent); }
@@ -367,6 +370,10 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms
   <symbol id="i-spark" viewBox="0 0 16 16"><path d="M8 1.5v13M1.5 8h13M3.4 3.4l9.2 9.2M12.6 3.4l-9.2 9.2" stroke-width="1.8"/></symbol>
   <symbol id="i-hex" viewBox="0 0 16 16"><path d="M8 1.8 13.4 4.9v6.2L8 14.2 2.6 11.1V4.9z" stroke-width="1.8"/><circle cx="8" cy="8" r="1.6" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-star4" viewBox="0 0 16 16"><path d="M8 1c.6 3.6 3.4 6.4 7 7-3.6.6-6.4 3.4-7 7-.6-3.6-3.4-6.4-7-7 3.6-.6 6.4-3.4 7-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-duo" viewBox="0 0 16 16"><circle cx="5.2" cy="8" r="3.2" stroke-width="1.8"/><circle cx="10.8" cy="8" r="3.2" stroke-width="1.8"/></symbol>
+  <symbol id="i-tri" viewBox="0 0 16 16"><path d="M8 2 14 13H2z" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-slash" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8" stroke-width="1.8"/><path d="M11.6 3.2 4.4 12.8" stroke-width="1.8"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" stroke-width="1.8"/><circle cx="8" cy="8" r="2.4" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-auto" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.5 9 7l2.5 1L9 9l-1 2.5L7 9 4.5 8 7 7z" fill="currentColor" stroke="none"/></symbol>
 </svg>
 
@@ -502,8 +509,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const ago = (ms) => { if (!ms) return "never"; const s = (Date.now() - ms) / 1000; if (s < 45) return "just now"; if (s < 3600) return Math.max(1, Math.round(s / 60)) + " min ago"; if (s < 86400) return Math.round(s / 3600) + " h ago"; return Math.round(s / 86400) + " d ago"; };
 const store = { get(k, d) { try { const v = localStorage.getItem("orrery-" + k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem("orrery-" + k, JSON.stringify(v)); } catch {} } };
 const icon = (n, cls = "i") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const NAMES = { claude: "Claude", codex: "ChatGPT", gemini: "Gemini", harness: "Orrery" };
-const GLYPH = { auto: "auto", claude: "spark", codex: "hex", gemini: "star4" };
+const NAMES = { claude: "Claude", codex: "ChatGPT", gemini: "Gemini", copilot: "Copilot", cursor: "Cursor", grok: "Grok", ollama: "Ollama", harness: "Orrery" };
+const GLYPH = { auto: "auto", claude: "spark", codex: "hex", gemini: "star4", copilot: "duo", cursor: "tri", grok: "slash", ollama: "moon" };
 const SSTATE = { limit: ["Usage limit", "gauge"], stopped: ["You stopped it", "pause"], error: ["Error", "warn"], open: ["No reply", "chat"], finished: ["Done", "check"] };
 const TSTATE = { queued: ["Queued", "clock"], running: ["Running", "run"], waiting: ["Waiting for a free model", "hour"], done: ["Done", "check"], failed: ["Failed", "x"] };
 const stBadge = (cls, [label, ic]) => `<span class="st ${esc(cls)}">${icon(ic)}${esc(label)}</span>`;
@@ -612,17 +619,17 @@ function skeletons() {
 
 // ---------- model pills, with a hold-to-open menu of models ----------
 function renderModels() {
-  const opts = [{ name: "auto", label: "Best fit", ok: true, why: "Orrery picks the best one" }, ...(snap?.providers ?? []).map((p) => ({ ...p, label: NAMES[p.name] ?? p.name }))];
+  const opts = [{ name: "auto", label: "Best fit", ok: true, why: "Orrery picks the best one" }, ...(snap?.providers ?? []).filter((p) => p.installed || p.name === via).map((p) => ({ ...p, label: NAMES[p.name] ?? p.name }))];
   if (snap && !opts.some((o) => o.name === via)) via = "auto";
   $("models").innerHTML = opts.map((o) => {
     const on = o.name === via, m = o.name !== "auto" && models[o.name] && (snap?.models?.[o.name] ?? []).find((x) => x.id === models[o.name]);
-    return `<button type="button" class="pill${o.ok ? "" : " off"}" role="radio" aria-checked="${on}" data-via="${esc(o.name)}"${o.name === "auto" ? "" : ` data-p="${esc(o.name)}"`} title="${esc(o.ok ? (o.name === "auto" ? o.why : "Ready. Hold to pick a model.") : o.why)}">${icon(GLYPH[o.name] ?? "auto", "i g")}${esc(o.label)}${m ? ` <span class="m">${esc(m.label)}</span>` : ""}${on && o.name !== "auto" ? icon("chev", "i caret") : ""}${o.ok ? "" : `<span class="sr">, ${esc(o.why)}</span>`}</button>`;
+    return `<button type="button" class="pill${o.ok ? "" : " off"}" role="radio" aria-checked="${on}" data-via="${esc(o.name)}"${o.name === "auto" ? "" : ` data-p="${esc(o.name)}"`} title="${esc(o.ok ? (o.name === "auto" ? o.why : (snap?.models?.[o.name] ?? []).length ? "Ready. Hold to pick a model." : "Ready.") : o.why)}">${icon(GLYPH[o.name] ?? "auto", "i g")}${esc(o.label)}${m ? ` <span class="m">${esc(m.label)}</span>` : ""}${on && o.name !== "auto" ? icon("chev", "i caret") : ""}${o.ok ? "" : `<span class="sr">, ${esc(o.why)}</span>`}</button>`;
   }).join("");
   const c = $("compose"); if (via === "auto") c.removeAttribute("data-p"); else c.dataset.p = via;
 }
 function pickVia(name) { via = name; store.set("via", via); renderModels(); }
 function openSheet(name) {
-  const list = snap?.models?.[name]; if (!list) return;
+  const list = snap?.models?.[name]; if (!list?.length) return;
   const anchor = $("models").querySelector(`[data-via="${name}"]`);
   const sh = $("sheet"), cur = models[name] ?? "";
   sh.style.setProperty("--pc", `var(--${name})`);
@@ -846,8 +853,9 @@ function renderSubs() {
   if (!snap) return;
   $("subs").innerHTML = (snap.providers ?? []).map((p) => {
     const list = snap.models?.[p.name] ?? [];
-    return `<div class="toggle"><div><span class="st ${p.ok ? "done" : "limit"}">${icon(p.ok ? "check" : "gauge")}${esc(NAMES[p.name] ?? p.name)}</span><small>${esc(p.ok ? "Ready" : p.why)}</small></div>
-      <select class="field" data-defmodel="${esc(p.name)}" aria-label="Default model for ${esc(NAMES[p.name])}"><option value="">App default</option>${list.map((m) => `<option value="${esc(m.id)}"${models[p.name] === m.id ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select></div>`;
+    const notes = [p.ok ? "Ready" : p.installed ? p.why : `Not installed. ${p.install}`, p.edits ? "" : "Answers only, can't change files", p.experimental ? "New, not yet confirmed by testers" : ""].filter(Boolean).join(". ");
+    return `<div class="toggle"><div><span class="st ${p.ok ? "done" : "limit"}">${icon(p.ok ? "check" : "gauge")}${esc(NAMES[p.name] ?? p.name)}</span><small>${esc(notes)}</small></div>
+      ${list.length ? `<select class="field" data-defmodel="${esc(p.name)}" aria-label="Default model for ${esc(NAMES[p.name])}"><option value="">App default</option>${list.map((m) => `<option value="${esc(m.id)}"${models[p.name] === m.id ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>` : ""}</div>`;
   }).join("");
 }
 $("subs").addEventListener("change", (e) => {

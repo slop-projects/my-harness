@@ -246,7 +246,7 @@ const HELP = `Send any message and I'll run it on the best subscription, then re
 Follow-ups continue the same conversation for ${THREAD_MINUTES} min.
 
 /new <task> — start a fresh conversation
-/via claude|codex|gemini <task> — pick the model
+/via claude|codex|gemini|copilot|cursor|grok|ollama <task> — pick the model
 @~/folder <task> — work in a folder (default: the Orrery inbox folder)
 /status — which subscriptions are ready
 /tasks — recent tasks
@@ -264,7 +264,7 @@ function parseTask(text: string): { prompt: string; cwd?: string; via?: string; 
   for (;;) {
     let m: RegExpMatchArray | null;
     if ((m = s.match(/^\/new(?:@\w+)?\s*/i))) { fresh = true; s = s.slice(m[0].length); }
-    else if ((m = s.match(/^\/via(?:@\w+)?\s+(claude|codex|gemini)\s*/i))) { via = m[1].toLowerCase(); s = s.slice(m[0].length); }
+    else if ((m = s.match(/^\/via(?:@\w+)?\s+(claude|codex|gemini|copilot|cursor|grok|ollama)\s*/i))) { via = m[1].toLowerCase(); s = s.slice(m[0].length); }
     else if ((m = s.match(/^@(\S+)\s*/))) {
       const p = m[1].replace(/^~(?=\/|$)/, homedir());
       cwd = isAbsolute(p) ? p : resolve(homedir(), p);
@@ -398,7 +398,7 @@ async function handle(msg: any, log: (m: string) => void) {
 
 // ---------- results back to your phone ----------
 
-const NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", gemini: "Gemini" };
+const NAMES: Record<string, string> = { claude: "Claude", codex: "Codex", gemini: "Gemini", copilot: "Copilot", cursor: "Cursor", grok: "Grok", ollama: "Ollama" };
 
 function took(ms: number) {
   const s = Math.max(1, Math.round(ms / 1000));

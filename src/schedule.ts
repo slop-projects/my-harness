@@ -105,7 +105,7 @@ export function readSchedules(): { schedules: Schedule[]; errors: string[] } {
     if (!spec) { errors.push(`can't read when "${m[2]}" in: ${m[3]}`); continue; }
     let rest = m[4], cwd = INBOX_WORKDIR, via: string | undefined;
     rest = rest.replace(/@"([^"]+)"|@(~?\/\S+)/, (_x, q, p) => { cwd = resolve((q ?? p).replace(/^~(?=\/|$)/, homedir())); return ""; });
-    rest = rest.replace(/\bvia:(claude|codex|gemini)\b/i, (_x, v) => { via = v.toLowerCase(); return ""; });
+    rest = rest.replace(/\bvia:(claude|codex|gemini|copilot|cursor|grok|ollama)\b/i, (_x, v) => { via = v.toLowerCase(); return ""; });
     schedules.push({ name: m[3].trim(), on: m[1] !== " ", when: m[2].trim(), spec, prompt: rest.trim(), cwd, via });
   }
   return { schedules, errors };

@@ -177,7 +177,7 @@ The harness marks lines ⏳ while queued and ticks them off with a link to the r
 function parseInboxLine(text: string): { prompt: string; cwd: string; via?: string } {
   let cwd = INBOX_WORKDIR, via: string | undefined;
   text = text.replace(/@"([^"]+)"|@(~?\/\S+)/, (_m, q, p) => { cwd = resolve((q ?? p).replace(/^~(?=\/|$)/, homedir())); return ""; });
-  text = text.replace(/\bvia:(claude|codex|gemini)\b/i, (_m, v) => { via = v.toLowerCase(); return ""; });
+  text = text.replace(/\bvia:(claude|codex|gemini|copilot|cursor|grok|ollama)\b/i, (_m, v) => { via = v.toLowerCase(); return ""; });
   return { prompt: text.replace(/\s+/g, " ").trim(), cwd, via };
 }
 

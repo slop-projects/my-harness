@@ -11,11 +11,15 @@ body:
   - type: checkboxes
     id: plans
     attributes:
-      label: Which plans did you sign in to?
+      label: Which ones did you use?
       options:
         - label: Claude (Claude Code)
         - label: ChatGPT (Codex in ChatGPT.app)
         - label: Gemini (Antigravity CLI)
+        - label: GitHub Copilot (Copilot CLI)
+        - label: Cursor (Cursor CLI)
+        - label: Grok (Grok Build)
+        - label: Ollama (models on my Mac)
   - type: input
     id: system
     attributes:

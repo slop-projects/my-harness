@@ -28,8 +28,12 @@ const dropDir = (o: RunOpts) => (o.stage && canSaveMemory(o.profile) && existsSy
 const dropArgs = (o: RunOpts, flag: string) => { const d = dropDir(o); return d ? [flag, d] : []; };
 
 export type Provider = {
-  name: "claude" | "codex" | "gemini";
+  name: "claude" | "codex" | "gemini" | "copilot" | "cursor" | "grok" | "ollama";
   label: string;
+  /** Added after the first three and not yet confirmed by testers. */
+  experimental?: boolean;
+  /** Can change files in the task folder (false = answers only). */
+  edits?: boolean;
   bin: () => string | undefined;
   run: (o: RunOpts) => Promise<RunResult>;
 };
@@ -228,7 +232,105 @@ export const gemini: Provider = {
   },
 };
 
-export const PROVIDERS: Provider[] = [claude, codex, gemini];
+// ---------- more subscriptions (experimental until testers confirm them) ----------
+// Each one drives its own official CLI, signed in with its own login. Like the first three, none of them
+// may run shell commands unattended.
+
+const HOME_DIR = process.env.HOME ?? "";
+const stripAnsi = (t: string) => t.replace(/\x1b\[[0-?]*[ -/]*[@-~]/g, "").replace(/\r/g, "");
+const NO_EDITS_NOTE = "(This run can't change files or run commands. If the task needs changes, show them in your answer as a diff or full file contents.)";
+const NO_SHELL_NOTE = (cwd: string) => `(Working folder: ${cwd}. You can edit files here; shell commands are not available in this run.)`;
+const resumed = (o: RunOpts) => (o.resumeSession ? `Continue the task where you left off.\n\n${o.prompt}` : fullPrompt(o));
+
+/** Turn a plain-text run into a result. */
+function plain(r: { code: number | null; out: string; err: string; timedOut: boolean }, clean = (t: string) => t): RunResult {
+  const out = clean(stripAnsi(r.out)).trim(), err = stripAnsi(r.err).trim();
+  const failed = r.code !== 0 || !out;
+  const outcome = classify(failed ? (r.code || 1) : 0, failed ? `${err}\n${out}` : "", r.timedOut);
+  return { outcome, text: failed ? (err || out || "no answer") : out, resetAt: outcome === "limit" ? parseReset(`${err}\n${out}`) : undefined };
+}
+
+// GitHub Copilot CLI: `copilot -p`, signed in with `copilot` then /login. Works on Copilot Free too.
+export const copilot: Provider = {
+  name: "copilot",
+  label: "GitHub Copilot (Copilot CLI, your Copilot plan)",
+  experimental: true,
+  edits: true,
+  bin: () => which("copilot", [join(HOME_DIR, ".local/bin/copilot"), "/opt/homebrew/bin/copilot", "/usr/local/bin/copilot"]),
+  async run(o) {
+    const cwd = existsSync(o.cwd) ? realpathSync(o.cwd) : o.cwd, mem = dropDir(o);
+    // File writes allowed (in the working folder and the memory drop folder), shell always denied; deny wins over allow.
+    const args = ["-p", `${resumed(o)}\n\n${NO_SHELL_NOTE(cwd)}`, "-s", "--allow-tool=write", "--deny-tool=shell", ...(mem ? [`--add-dir=${mem}`] : [])];
+    if (o.model) args.push(`--model=${o.model}`);
+    return plain(await exec(this.bin()!, args, cwd));
+  },
+};
+
+// Cursor CLI: `cursor-agent -p`, signed in with `cursor-agent login`. Runs without --force, so it can read
+// your project and propose changes but never applies them or runs commands.
+export const cursor: Provider = {
+  name: "cursor",
+  label: "Cursor (Cursor CLI, your Cursor plan)",
+  experimental: true,
+  edits: false,
+  bin: () => which("cursor-agent", [join(HOME_DIR, ".local/bin/cursor-agent")]),
+  async run(o) {
+    const args = ["-p", "--output-format", "json"];
+    if (o.model) args.push("--model", o.model);
+    if (o.resumeSession) args.push("--resume", o.resumeSession);
+    args.push(`${resumed(o)}\n\n${NO_EDITS_NOTE}`);
+    const r = await exec(this.bin()!, args, o.cwd);
+    try {
+      const j = JSON.parse(r.out.slice(r.out.indexOf("{")));
+      const text = String(j.result ?? "").trim(), bad = !!j.is_error || r.code !== 0 || !text;
+      const outcome = classify(bad ? 1 : 0, bad ? `${text}\n${r.err}` : "", r.timedOut);
+      return { outcome, text: text || stripAnsi(r.err).trim(), sessionId: j.session_id, resetAt: outcome === "limit" ? parseReset(text + r.err) : undefined };
+    } catch { return plain(r); }
+  },
+};
+
+// Grok Build: `grok -p`, signed in on first launch with a SuperGrok or X Premium+ plan. Answers only for now.
+export const grok: Provider = {
+  name: "grok",
+  label: "Grok (Grok Build, your SuperGrok plan)",
+  experimental: true,
+  edits: false,
+  bin: () => which("grok", [join(HOME_DIR, ".grok/bin/grok"), join(HOME_DIR, ".local/bin/grok")]),
+  async run(o) {
+    const args = ["-p", `${resumed(o)}\n\n${NO_EDITS_NOTE}`];
+    if (o.model) args.push("--model", o.model);
+    return plain(await exec(this.bin()!, args, o.cwd));
+  },
+};
+
+// Ollama: free models that run on this Mac (DeepSeek, Llama, Qwen, Gemma and more). No account.
+// Answers only. It only uses models you've already downloaded, so a task never starts a multi-GB download.
+const OLLAMA_PREF = [/^deepseek/i, /^qwen/i, /^llama/i, /^gemma/i, /^mistral/i];
+export function ollamaModels(bin = ollama.bin()): string[] | undefined {
+  if (!bin) return undefined;
+  const r = spawnSync(bin, ["ls"], { encoding: "utf8", timeout: 10e3 });
+  if (r.status !== 0) return undefined;
+  return r.stdout.split("\n").slice(1).map((l) => l.trim().split(/\s+/)[0]).filter(Boolean);
+}
+const pickOllama = (have: string[]) => OLLAMA_PREF.map((re) => have.find((m) => re.test(m))).find(Boolean) ?? have[0];
+export const ollama: Provider = {
+  name: "ollama",
+  label: "Ollama (free models on this Mac)",
+  experimental: true,
+  edits: false,
+  bin: () => which("ollama", ["/opt/homebrew/bin/ollama", "/usr/local/bin/ollama", "/Applications/Ollama.app/Contents/Resources/ollama"]),
+  async run(o) {
+    const have = ollamaModels(this.bin()) ?? [];
+    const model = o.model ?? pickOllama(have);
+    if (!model) return { outcome: "error", text: "Ollama has no models downloaded yet. Run: ollama pull deepseek-r1" };
+    if (!have.includes(model) && !have.includes(`${model}:latest`)) return { outcome: "error", text: `The model ${model} isn't downloaded. Run: ollama pull ${model}` };
+    // Thinking models print their reasoning first; keep only the answer.
+    const clean = (t: string) => t.replace(/<think>[\s\S]*?<\/think>/g, "").replace(/^Thinking\.\.\.[\s\S]*?\.\.\.done thinking\.\s*/m, "");
+    return plain(await exec(this.bin()!, ["run", model], o.cwd, `${fullPrompt(o)}\n\n${NO_EDITS_NOTE}`), clean);
+  },
+};
+
+export const PROVIDERS: Provider[] = [claude, codex, gemini, copilot, cursor, grok, ollama];
 export const byName = (n: string) => PROVIDERS.find((p) => p.name === n);
 
 /** Quick readiness probe: installed and signed in. */
@@ -249,6 +351,25 @@ export function readiness(p: Provider): { ok: boolean; why: string } {
     res = q
       ? { ok: true, why: `signed in (${q.summary} left)` }
       : { ok: false, why: "not signed in — run `agy` once and choose Google OAuth" };
+  } else if (p.name === "copilot") {
+    const tok = process.env.COPILOT_GITHUB_TOKEN || process.env.GH_TOKEN || process.env.GITHUB_TOKEN;
+    const cfg = join(HOME_DIR, ".copilot/config.json");
+    let users: unknown;
+    try { users = JSON.parse(readFileSync(cfg, "utf8")).logged_in_users; } catch {}
+    res = tok || (Array.isArray(users) && users.length) ? { ok: true, why: "signed in" }
+      : existsSync(cfg) && users === undefined ? { ok: true, why: "installed (sign-in not checked)" }
+      : { ok: false, why: "not signed in — run `copilot` once and type /login" };
+  } else if (p.name === "cursor") {
+    const r = spawnSync(bin, ["status"], { encoding: "utf8", timeout: 20e3 });
+    const s = stripAnsi(r.stdout + r.stderr);
+    res = /logged in/i.test(s) && !/not logged in/i.test(s) ? { ok: true, why: "signed in" } : { ok: false, why: "not signed in — run: cursor-agent login" };
+  } else if (p.name === "grok") {
+    res = existsSync(join(HOME_DIR, ".grok/auth.json")) ? { ok: true, why: "signed in" } : { ok: false, why: "not signed in — run `grok` once to sign in" };
+  } else if (p.name === "ollama") {
+    const have = ollamaModels(bin);
+    res = !have ? { ok: false, why: "not running — open the Ollama app" }
+      : !have.length ? { ok: false, why: "no models yet — run: ollama pull deepseek-r1" }
+      : { ok: true, why: `${have.length} model${have.length === 1 ? "" : "s"} (${have.slice(0, 3).join(", ")})` };
   } else res = { ok: true, why: bin };
   readyCache.set(p.name, res);
   readyAt.set(p.name, Date.now());

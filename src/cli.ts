@@ -8,7 +8,7 @@ import { processOne } from "./worker.ts";
 
 const HELP = `h — Orrery, your personal agent harness
 
-  h do "<task>" [--in DIR] [--via claude|codex|gemini] [--kind code|research|writing|quick|media]
+  h do "<task>" [--in DIR] [--via claude|codex|gemini|copilot|cursor|grok|ollama] [--kind code|research|writing|quick|media]
                          queue a task and run it now, printing the answer
   h add "<task>" [...]   queue a task for the daemon to run later
   h daemon               keep working through the queue (resumes after usage limits)
@@ -179,7 +179,7 @@ switch (cmd) {
   case "status": {
     for (const p of PROVIDERS) {
       const r = readiness(p); const cd = cooldownUntil(p.name);
-      console.log(`${r.ok && !cd ? "✓" : "✗"} ${p.label.padEnd(42)} ${cd ? `benched until ${new Date(cd).toLocaleString()}` : r.ok ? "ready" : r.why}`);
+      console.log(`${r.ok && !cd ? "✓" : "✗"} ${p.label.padEnd(50)} ${cd ? `benched until ${new Date(cd).toLocaleString()}` : r.ok ? "ready" : r.why}`);
     }
     break;
   }

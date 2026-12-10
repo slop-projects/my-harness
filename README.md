@@ -6,7 +6,8 @@
 
 Orrery is run with one short command, `h`.
 
-One assistant that runs on the AI subscriptions you already pay for (Claude, ChatGPT and Google), with no API keys.
+One assistant that runs on the AI subscriptions you already pay for (Claude, ChatGPT and Google, plus GitHub Copilot,
+Cursor and Grok), or on free models that run on your Mac through Ollama, with no API keys.
 It sends each task to whichever subscription fits it best, remembers things in your Obsidian vault, tracks your
 projects, runs schedules, resumes work that stopped on a usage limit, makes videos and games, watches videos, and
 lets you chat with it from your phone over Telegram.
@@ -16,6 +17,14 @@ lets you chat with it from your phone over Telegram.
 | Claude | `claude -p` (Claude Code) | code, media, writing |
 | ChatGPT | `codex exec` (bundled in ChatGPT.app) | backup for code; quick questions |
 | Gemini | `agy -p` (Antigravity CLI) | research, quick questions and watching videos, to save Claude limits |
+| GitHub Copilot *(new)* | `copilot -p` (Copilot CLI, works on Copilot Free) | backup for everything; can edit files |
+| Cursor *(new)* | `cursor-agent -p` (Cursor CLI) | backup; answers and suggested changes only |
+| Grok *(new)* | `grok -p` (Grok Build, SuperGrok or X Premium+) | backup for research and writing; answers only |
+| Ollama *(new, free)* | `ollama run` (models on your Mac: DeepSeek, Llama, Qwen, Gemma…) | last resort, or your only one if you pay for none; answers only |
+
+The four marked *new* haven't been confirmed by testers yet. They only get a task when the first three are busy,
+benched or not set up, or when you pick one with `--via`. Ollama only uses models you've already downloaded, so a
+task never starts a multi-gigabyte download.
 
 It only drives the official CLIs, signed in to your own accounts. It never reads or copies their login tokens.
 If a subscription hits its usage limit, it's benched until the reset time it reports (or 60 min if it doesn't
@@ -29,6 +38,10 @@ say), and the task moves to the next one. If none is free, the task waits in the
   - [Claude Code](https://docs.anthropic.com/en/docs/claude-code) signed in to your Claude plan (`claude`, then `/login`)
   - the ChatGPT desktop app (it bundles `codex`), signed in to your ChatGPT plan
   - the Antigravity CLI signed in to your Google account: `curl -fsSL https://antigravity.google/cli/install.sh | bash`, then run `agy` once
+  - *(new)* the GitHub Copilot CLI: `npm install -g @github/copilot`, then run `copilot` and type `/login`
+  - *(new)* the Cursor CLI: `curl https://cursor.com/install -fsS | bash`, then `cursor-agent login`
+  - *(new)* Grok Build: `curl -fsSL https://x.ai/cli/install.sh | bash`, then run `grok` once to sign in
+  - *(new, free)* [Ollama](https://ollama.com) and at least one model, e.g. `ollama pull deepseek-r1`
 - **Optional extras:**
   - `brew install ffmpeg yt-dlp whisper-cpp` for making and watching videos and downloading links
   - a whisper model for transcripts: `mkdir -p ~/.cache/whisper && curl -L -o ~/.cache/whisper/ggml-base.en.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin`
@@ -301,6 +314,8 @@ WhatsApp for Mac has to be open for new messages to arrive (you'll get one note 
 ## Safety defaults
 Claude runs with `acceptEdits`: it can edit files but not run shell commands unattended.
 Codex runs in `workspace-write`, sandboxed to the task folder. Gemini runs `agy` in `accept-edits` mode with per-run rules (never saved) that allow file writes only in the task folder and `Harness/`; shell commands are refused. Quota comes from `agy usage --json`, so a used-up Gemini is benched until Google's exact reset time. (Gemini CLI itself no longer accepts personal Google sign-ins.)
+Copilot may write files (in the task folder and its memory drop folder only) and has shell commands denied.
+Cursor runs without `--force`, so it suggests changes but never applies them. Grok and Ollama only answer.
 Tasks only touch the folder you pass with `--in`.
 
 ## Security model
