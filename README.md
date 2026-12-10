@@ -110,7 +110,7 @@ Tap **Orrery ▾** in the top left to switch pages:
 - **Unfinished, Queue, Finished, Drafts:** sessions that stopped, tasks waiting or running, tasks that are done
   (open one to read the answer), and anything left unfinished for over a month.
 - **Projects** (tap the pencil to rename one) and **Sessions**.
-- **Money:** a ledger you fill in yourself, with money in and out per business.
+- **Money:** a ledger of money in and out per business. Fill it in yourself, or turn on automatic import (see [Money import](#money-import)).
 - **Add-ons:** teach a new skill and see which connections are set up.
 - **Settings:** background (Night, Snow, Stars, Aurora, Rain, Fireflies), default model per subscription, Calm mode.
 
@@ -259,6 +259,25 @@ in `~/Harness Projects/<date> watch …/watch/`:
 The agent (Gemini first, then Claude, then Codex) reads the timeline and the frames. If it needs a moment in detail it
 writes `zoom.json`; Orrery pulls dense frames for just that range and resumes it (twice at most).
 Links are downloaded with yt-dlp (up to 1080p, 800 MB).
+
+## Money import
+
+The Money page can fill itself. Turn on **Automatic import** there; turn it off and nothing is fetched, so you only get what you type in.
+
+- **Your bank, through SimpleFIN Bridge.** SimpleFIN is a read-only service for US and Canadian banks, about $15 a year. Make an account at [beta-bridge.simplefin.org](https://beta-bridge.simplefin.org), link your banks there, create a setup token and paste it into the Money page on your Mac. Orrery swaps it for a read-only access link, keeps that in `data/bank.json` (readable only by your user), and fetches new transactions about every 6 hours. It never sees a bank password. **Sync now** fetches straight away.
+- **Statements.** Export CSV, OFX or QFX from any bank and press **Import a statement**, or drop the files into `data/statements/` and they're imported (then moved to `data/statements/imported/`).
+- **Cash App** doesn't let other apps read your account. Export your activity as a CSV from Cash App's Statements page and import it the same way; Orrery recognises the format, uses the net amount after fees, and skips failed payments.
+
+Each account gets a line under Automatic import where you pick which business it belongs to (changing it re-files what it already brought in) or switch it off. The same transaction is never added twice, and imported entries are tagged Bank or Statement in the ledger. Connecting a bank and importing files only work from the dashboard on your Mac, not from the phone page.
+
+## MCP servers
+
+MCP servers give your agents extra tools (a browser, your docs, a design app). Each AI app keeps its own list, so on the dashboard's **Add-ons** page Orrery shows the servers each app already has and can add or remove one in the apps you pick: Claude Code (user scope), ChatGPT/Codex and Gemini (Antigravity) through their own `mcp` commands, and Copilot (`~/.copilot/mcp-config.json`) and Cursor (`~/.cursor/mcp.json`) through their config files. Grok and Ollama aren't supported yet.
+
+- Start from a preset (Playwright, Context7, filesystem) or fill in a command or web address, plus optional environment variables or headers. Those values go only into the app's own config; the dashboard never shows them again.
+- A server runs programs on your Mac with your access, so the first press of **Add server** asks you to confirm. Adding and removing only work from the dashboard on your Mac, not from the phone page.
+- If ChatGPT wants you to sign in to a web server, the page tells you to run `codex mcp login <name>` in Terminal.
+- Runs that read other people's messages (triage, watch, WhatsApp work) still get no MCP servers at all.
 
 ## Skills
 Short how-to notes in `Harness/Skills/`, written by Orrery for itself. A skill whose name and

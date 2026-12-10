@@ -101,7 +101,7 @@ export async function runRemote(say: (m: string) => void) {
           try {
             const a = readAction(c, it);
             const { ts: _t, nonce: _n, ...action } = a;
-            const r = await runAction(action, "dashboard");
+            const r = await runAction(action, "dashboard", false); // from the phone relay: no secrets, no new MCP servers
             say(`remote dashboard: ${a.type}${r.task ? ` → task #${r.task}` : ""}${r.error ? ` (${r.error})` : ""}`);
             acted = true;
           } catch (e) { say(`remote dashboard: ignored an action (${(e as Error).message})`); }

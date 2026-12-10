@@ -249,6 +249,30 @@ input.field::placeholder { color: var(--iron); }
 .inout button[aria-checked="true"][data-k="income"] { background: rgb(76 195 138 / .16); color: var(--go); }
 .inout button[aria-checked="true"][data-k="spend"] { background: rgb(242 122 94 / .16); color: var(--stop); }
 .amt-in { color: var(--go); font-variant-numeric: tabular-nums; } .amt-out { color: var(--stop); font-variant-numeric: tabular-nums; }
+.bank .toggle:first-child { border-top: 0; }
+.bank .sub2 { padding: 14px 20px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
+.bank .sub2 p, .mcp-form .lead { margin: 0; color: var(--pewter); font-size: 13.5px; text-wrap: pretty; }
+.bank .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.bank .row .field { flex: 1 1 180px; width: auto; }
+.bank small.dim { color: var(--iron); font-size: 12.5px; overflow-wrap: anywhere; }
+.acct { display: grid; grid-template-columns: minmax(0, 1fr) minmax(110px, 150px) auto; gap: 4px 12px; align-items: center; padding: 10px 20px; border-top: 1px solid var(--line); }
+.acct .t { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct small { display: block; color: var(--iron); font-size: 12.5px; }
+.acct .field { min-height: 34px; font-size: 13.5px; padding: 5px 10px; }
+.src { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--iron); font-size: 11.5px; vertical-align: 1px; }
+.file-btn { position: relative; overflow: hidden; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.mcp-apps { display: flex; flex-wrap: wrap; gap: 6px; }
+.mcp-apps .chip[aria-pressed="true"] { background: var(--fill-2); border-color: var(--chalk); color: var(--chalk); }
+.mcp-form { display: grid; gap: 12px; padding: 18px 20px; border-top: 1px solid var(--line); }
+.mcp-form label { display: grid; gap: 5px; font-size: 12.5px; color: var(--pewter); }
+.mcp-form textarea.field { width: 100%; min-height: 64px; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line-2); background: rgb(0 0 0 / .35); font: 13px/1.45 var(--mono, ui-monospace, monospace); color: var(--chalk); resize: vertical; }
+.mcp-form .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.inout button[aria-checked="true"][data-mk] { background: var(--fill-2); color: var(--chalk); }
+@media (max-width: 640px) { .mcp-form .pair { grid-template-columns: 1fr; } }
+.mcp-form.flush, .form.flush { padding: 0; border-top: 0; }
+.mcp-form .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn.warn { border-color: var(--stop); color: var(--stop); }
 .formnote { min-height: 1.3em; font-size: 13px; color: var(--pewter); margin: 0; }
 .formnote.err { color: var(--stop); } .formnote.ok { color: var(--go); }
 
@@ -460,6 +484,7 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms
           <div class="panel gap"><div id="bizList"></div></div>
           <div class="panel gap"><div class="scroll" id="ledger"></div></div>
         </div>
+        <div class="money-side">
         <div class="panel">
           <form class="form" id="moneyForm">
             <div class="inout" role="radiogroup" aria-label="Money in or out"><button type="button" role="radio" data-k="income" aria-checked="true">Money in</button><button type="button" role="radio" data-k="spend" aria-checked="false">Money out</button></div>
@@ -474,6 +499,8 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms
             <p class="formnote" id="mNoteOut" role="status"></p>
           </form>
         </div>
+        <div class="panel bank gap" id="bank" aria-label="Bank import"></div>
+        </div>
       </div>
     </section>
 
@@ -485,7 +512,8 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms
         <p class="formnote" id="teachNote" role="status"></p>
       </div>
       <div class="sect"><h3>Your skills</h3><div class="panel"><div class="scroll" id="skills"></div></div></div>
-      <div class="sect"><h3>Connections</h3><p>Adding MCP servers and other agents from this page is coming later. For now these are the connections Orrery knows how to use.</p><div class="panel" id="conns"></div></div>
+      <div class="sect"><h3>MCP servers</h3><p>MCP servers give your agents extra tools, like a browser, your docs or a design app. Each AI app keeps its own list. Add a server here and Orrery puts it in the apps you pick.</p><div class="panel" id="mcp"></div></div>
+      <div class="sect"><h3>Connections</h3><p>Ways Orrery reaches you and your notes.</p><div class="panel" id="conns"></div></div>
     </section>
 
     <section class="page wide hidden" data-page="settings">
@@ -785,11 +813,76 @@ function renderMoney() {
   requestAnimationFrame(() => requestAnimationFrame(() => document.querySelectorAll("#bizList .bars i").forEach((i) => i.style.setProperty("width", (Number(i.dataset.w) * 100).toFixed(1) + "%"))));
   const list = (snap.money ?? []).filter((e) => e.at >= since);
   $("ledger").innerHTML = list.length ? list.map((e) => `<div class="item"><div class="t">${esc(e.note || (e.kind === "income" ? "Money in" : "Money out"))}</div>
-    <div class="sub">${esc(e.business)}, ${new Date(e.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}</div>
+    <div class="sub">${esc(e.business)}, ${new Date(e.at).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}${e.source === "bank" ? `<span class="src">Bank</span>` : e.source === "statement" ? `<span class="src">Statement</span>` : ""}</div>
     <div class="side"><span class="${e.kind === "income" ? "amt-in" : "amt-out"}">${e.kind === "income" ? "+" : "−"}${fmtMoney(e.amount)}</span><button class="icon-btn" type="button" data-del="${esc(e.id)}" aria-label="Delete this entry">${icon("trash")}</button></div></div>`).join("")
     : empty("The ledger is empty for this period.", "Entries you add show up here, newest first.");
   $("bizNames").innerHTML = [...new Set((snap.money ?? []).map((e) => e.business))].map((b) => `<option value="${esc(b)}">`).join("");
+  renderBank();
 }
+
+// ---------- bank import ----------
+// Built once, so a half-typed token survives the page refreshing; only the parts that change are redrawn.
+$("bank").innerHTML = `<div class="toggle"><div>Automatic import<small id="bankModeNote"></small></div><button class="switch" id="bankAuto" type="button" role="switch" aria-checked="false" aria-label="Automatic import"></button></div>
+  <div class="sub2" id="bankConn"></div>
+  <div id="bankAccts"></div>
+  <div class="sub2"><p>Or import statements: export CSV, OFX or QFX from your bank${REMOTE ? " and drop them into the statements folder on your Mac" : ""}.</p>
+    <p><b>Cash App</b> doesn't let other apps read your account, so export your activity as a CSV from Cash App's Statements page and import it here. Orrery recognises it, uses Cash App's own ids so nothing is added twice, and skips failed payments.</p>
+    <div class="row">${REMOTE ? "" : `<label class="btn file-btn">${icon("plus")}Import a statement<input type="file" id="bankFile" accept=".csv,.ofx,.qfx,text/csv" multiple></label>`}<small class="dim" id="bankFolder"></small></div>
+    <p class="formnote" id="bankNote" role="status"></p></div>`;
+function renderBank() {
+  const b = snap.bank; if (!b) return;
+  $("bankAuto").setAttribute("aria-checked", b.auto);
+  $("bankModeNote").textContent = b.auto ? "On: new bank transactions and statements in the folder are added for you." : "Off: you add everything yourself. Nothing is fetched.";
+  $("bankFolder").textContent = b.auto ? `Watched folder: ${b.folder}` : `Folder (watched when automatic is on): ${b.folder}`;
+  $("bankConn").innerHTML = b.connected
+    ? `<div class="row"><span class="st ${b.lastError ? "limit" : "done"}">${icon(b.lastError ? "warn" : "check")}Bank connected</span><small>${b.lastSync ? `Last synced ${ago(b.lastSync)}` : "Not synced yet"}${b.auto ? ", syncs about every 6 hours" : ""}</small></div>
+       ${b.lastError ? `<p class="formnote err">${esc(b.lastError)}</p>` : ""}
+       <div class="row"><button class="btn" type="button" data-bank="sync">${icon("refresh")}Sync now</button><button class="btn" type="button" data-bank="disconnect">${icon("x")}Disconnect</button></div>`
+    : REMOTE ? `<p>Connect your bank from the dashboard on your Mac.</p>`
+    : `<p>Link your banks at <a href="https://beta-bridge.simplefin.org" target="_blank" rel="noopener noreferrer">SimpleFIN Bridge</a> (read-only, about $15 a year, US and Canada). Make a setup token there and paste it here. Orrery never sees your bank password.</p>
+       <form class="row" id="bankForm"><input class="field" id="bankToken" autocomplete="off" spellcheck="false" placeholder="Paste your SimpleFIN setup token" aria-label="SimpleFIN setup token"><button class="btn solid" type="submit">Connect</button></form>`;
+  if ($("bankAccts").contains(document.activeElement)) return; // don't wipe a business name being typed
+  $("bankAccts").innerHTML = (b.accounts ?? []).map((a) => `<div class="acct"><div><div class="t">${esc(a.name)}</div><small>${esc(a.org || "Bank account")}</small></div>
+    <input class="field" list="bizNames" value="${esc(a.business)}" data-acct="${esc(a.id)}" aria-label="Business for ${esc(a.name)}">
+    <button class="switch" type="button" role="switch" aria-checked="${a.include}" data-acct-on="${esc(a.id)}" aria-label="Import ${esc(a.name)}"></button></div>`).join("");
+}
+const bankSay = (t, kind = "") => { $("bankNote").textContent = t; $("bankNote").className = "formnote " + kind; };
+$("bankAuto").onclick = async () => {
+  const on = $("bankAuto").getAttribute("aria-checked") !== "true";
+  try { await act({ type: "bank-mode", auto: on }); toast(on ? "Automatic import is on." : "Manual only. Nothing is fetched."); } catch (err) { toast(friendly(err), "err"); }
+};
+$("bank").addEventListener("submit", async (e) => {
+  if (e.target.id !== "bankForm") return;
+  e.preventDefault();
+  const token = $("bankToken").value.trim();
+  if (!token) { bankSay("Paste the setup token from SimpleFIN first.", "err"); return; }
+  bankSay("Connecting…");
+  try { await act({ type: "bank-connect", token }); bankSay("Connected. Fetching your transactions…", "ok"); const r = await act({ type: "bank-sync" }); bankSay(`Connected. Added ${r.added ?? 0} transactions.`, "ok"); }
+  catch (err) { bankSay(friendly(err), "err"); }
+});
+$("bank").addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-bank]"), sw = e.target.closest("[data-acct-on]");
+  if (sw) { try { await act({ type: "bank-account", id: sw.dataset.acctOn, include: sw.getAttribute("aria-checked") !== "true" }); } catch (err) { toast(friendly(err), "err"); } return; }
+  if (!b) return;
+  if (b.dataset.bank === "disconnect" && !b.classList.contains("warn")) { b.classList.add("warn"); b.lastChild.textContent = "Tap again to disconnect"; setTimeout(() => renderBank(), 3000); return; }
+  b.disabled = true;
+  try {
+    const r = await act({ type: b.dataset.bank === "sync" ? "bank-sync" : "bank-disconnect" });
+    if (b.dataset.bank === "sync") bankSay(r.arrived === false ? "Sent. Your Mac syncs when it answers." : `Synced. ${r.added ?? 0} new.`, "ok"); else toast("Bank disconnected. Imported entries stay in the ledger.");
+  } catch (err) { bankSay(friendly(err), "err"); } finally { b.disabled = false; }
+});
+$("bank").addEventListener("change", async (e) => {
+  const inp = e.target.closest("[data-acct]");
+  if (inp) { try { await act({ type: "bank-account", id: inp.dataset.acct, business: inp.value.trim() || "Personal" }); toast(`Filed under ${inp.value.trim() || "Personal"}.`); } catch (err) { toast(friendly(err), "err"); } return; }
+  if (e.target.id !== "bankFile") return;
+  for (const f of e.target.files) {
+    if (f.size > 3e6) { bankSay(`${f.name} is too big (3 MB at most).`, "err"); continue; }
+    bankSay(`Reading ${f.name}…`);
+    try { const r = await act({ type: "statement", name: f.name, text: await f.text() }); bankSay(`${f.name}: added ${r.added} new of ${r.found}.`, "ok"); }
+    catch (err) { bankSay(`${f.name}: ${friendly(err)}`, "err"); }
+  }
+  e.target.value = "";
+});
 $("moneyForm").querySelector(".inout").addEventListener("click", (e) => {
   const b = e.target.closest("[data-k]"); if (!b) return;
   mKind = b.dataset.k;
@@ -837,6 +930,7 @@ function renderAddons() {
   $("skills").innerHTML = sk.length ? sk.map((k) => `<div class="item"><div class="t">${esc(k.name)}</div><div class="sub">${esc(k.description || "No description")}</div>
     <div class="side">${k.disabled ? stBadge("stopped", ["Turned off", "pause"]) : stBadge("done", [k.uses ? `Used ${k.uses}×` : "Ready", "check"])}</div></div>`).join("")
     : empty("No skills yet.", "Teach one above, or Orrery writes them as it notices jobs you repeat.");
+  renderMcp();
   const c = snap.connections ?? {};
   const conn = [
     ["Phone link", "This page on your phone, end-to-end encrypted.", c.remote, "h remote setup"],
@@ -846,6 +940,79 @@ function renderAddons() {
   ];
   $("conns").innerHTML = conn.map(([n, d, on, how]) => `<div class="item"><div class="t">${esc(n)}</div><div class="sub">${esc(d)}${on ? "" : ` To connect: <code>${esc(how)}</code>`}</div>
     <div class="side">${on ? stBadge("done", ["Connected", "check"]) : `<span class="st">${icon("plug")}Not connected</span>`}</div></div>`).join("");
+}
+
+// ---------- MCP servers ----------
+const APPN = (n) => NAMES[n] ?? n;
+$("mcp").innerHTML = `<div id="mcpList"></div>${REMOTE ? `<div class="mcp-form"><p class="lead">Add or remove servers from the dashboard on your Mac.</p></div>` : `<form class="mcp-form" id="mcpForm">
+  <p class="lead">Add a server. Start from one of these, or fill it in from the server's instructions.</p>
+  <div class="mcp-apps" id="mcpPresets"></div>
+  <div class="pair"><label>Name<input class="field" id="mcpName" autocomplete="off" spellcheck="false" placeholder="playwright"></label>
+    <label>Runs as<div class="inout" role="radiogroup" aria-label="Server type"><button type="button" role="radio" data-mk="stdio" aria-checked="true">A command</button><button type="button" role="radio" data-mk="http" aria-checked="false">A web address</button></div></label></div>
+  <div id="mcpStdio" class="mcp-form flush"><label>Command<input class="field" id="mcpCmd" autocomplete="off" spellcheck="false" placeholder="npx -y @playwright/mcp@latest"></label>
+    <label>Environment variables, one KEY=value per line (optional)<textarea class="field" id="mcpEnv" spellcheck="false" placeholder="API_KEY=…"></textarea></label></div>
+  <div id="mcpHttp" class="mcp-form flush hidden"><label>Address<input class="field" id="mcpUrl" autocomplete="off" spellcheck="false" placeholder="https://example.com/mcp"></label>
+    <label>Headers, one per line (optional)<textarea class="field" id="mcpHdr" spellcheck="false" placeholder="Authorization: Bearer …"></textarea></label></div>
+  <label>Add to<div class="mcp-apps" id="mcpApps"></div></label>
+  <div class="actions"><button class="btn solid" type="submit" id="mcpGo">${icon("plus")}Add server</button><p class="formnote" id="mcpNote" role="status"></p></div>
+</form>`}`;
+let mcpKind = "stdio", mcpPick = null, mcpBuilt = false;
+/** Split a command line into words, keeping "quoted parts" together. */
+const words = (s) => (s.match(/"[^"]*"|'[^']*'|\S+/g) ?? []).map((w) => w.replace(/^(["'])(.*)\1$/, "$2"));
+const lines = (s, sep) => Object.fromEntries(s.split("\n").map((l) => l.trim()).filter(Boolean).map((l) => { const i = l.indexOf(sep); return i < 1 ? [l, ""] : [l.slice(0, i).trim(), l.slice(i + 1).trim()]; }));
+function setMcpKind(k) {
+  mcpKind = k;
+  for (const x of document.querySelectorAll("[data-mk]")) x.setAttribute("aria-checked", x.dataset.mk === k);
+  $("mcpStdio").classList.toggle("hidden", k !== "stdio"); $("mcpHttp").classList.toggle("hidden", k !== "http");
+}
+function renderMcp() {
+  const m = snap.mcp; if (!m) return;
+  $("mcpList").innerHTML = m.servers.length ? m.servers.map((x) => `<div class="item"><div class="t">${esc(x.name)}</div>
+    <div class="sub">${esc(x.target)}<br>In ${x.apps.map(APPN).map(esc).join(", ")}</div>
+    <div class="side">${REMOTE ? "" : `<button class="icon-btn" type="button" data-mcp-del="${esc(x.name)}" aria-label="Remove ${esc(x.name)} from every app">${icon("trash")}</button>`}</div></div>`).join("")
+    : empty("No MCP servers yet.", "Add one below and your agents can use its tools.");
+  if (REMOTE || mcpBuilt) return;
+  mcpBuilt = true;
+  mcpPick = new Set(m.apps);
+  $("mcpPresets").innerHTML = m.presets.map((p, i) => `<button class="chip" type="button" data-preset="${i}">${icon("plus")}${esc(p.name)}</button>`).join("");
+  $("mcpApps").innerHTML = m.apps.length ? m.apps.map((a) => `<button class="chip" type="button" data-app="${esc(a)}" aria-pressed="true">${esc(APPN(a))}</button>`).join("") : `<small>No AI app with MCP support is installed.</small>`;
+}
+if (!REMOTE) {
+  $("mcpForm").addEventListener("click", (e) => {
+    const k = e.target.closest("[data-mk]"), a = e.target.closest("[data-app]"), p = e.target.closest("[data-preset]");
+    if (k) setMcpKind(k.dataset.mk);
+    if (a) { const on = a.getAttribute("aria-pressed") !== "true"; a.setAttribute("aria-pressed", on); on ? mcpPick.add(a.dataset.app) : mcpPick.delete(a.dataset.app); }
+    if (p) {
+      const x = snap.mcp.presets[Number(p.dataset.preset)];
+      $("mcpName").value = x.name; setMcpKind(x.kind);
+      if (x.kind === "http") $("mcpUrl").value = x.url; else $("mcpCmd").value = [x.command, ...(x.args ?? [])].map((w) => /\s/.test(w) ? `"${w}"` : w).join(" ");
+    }
+  });
+  let armed = 0;
+  $("mcpForm").addEventListener("input", () => { armed = 0; $("mcpGo").classList.remove("warn"); });
+  $("mcpForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const note = $("mcpNote"), say = (t, k = "") => { note.textContent = t; note.className = "formnote " + k; };
+    const name = $("mcpName").value.trim(), apps = [...mcpPick];
+    const [command, ...args] = words($("mcpCmd").value.trim());
+    const server = mcpKind === "http" ? { name, kind: "http", url: $("mcpUrl").value.trim(), headers: lines($("mcpHdr").value, ":") } : { name, kind: "stdio", command, args, env: lines($("mcpEnv").value, "=") };
+    if (!name) { say("Give the server a name.", "err"); return; }
+    if (!apps.length) { say("Pick at least one app.", "err"); return; }
+    // A server is a program that runs with your access, so the first press only explains that.
+    if (Date.now() - armed > 8000) { armed = Date.now(); $("mcpGo").classList.add("warn"); say("MCP servers run programs on this Mac with your access. Only add ones you trust. Press again to add.", "err"); return; }
+    armed = 0; $("mcpGo").classList.remove("warn"); $("mcpGo").disabled = true; say(`Adding to ${apps.map(APPN).join(", ")}…`);
+    try {
+      const r = await act({ type: "mcp-add", server, apps });
+      say(r.notes?.length ? `Added. ${r.notes.join(". ")}` : `Added to ${apps.map(APPN).join(", ")}. New tasks can use it.`, "ok");
+      for (const id of ["mcpName", "mcpCmd", "mcpEnv", "mcpUrl", "mcpHdr"]) $(id).value = "";
+    } catch (err) { say(friendly(err), "err"); } finally { $("mcpGo").disabled = false; }
+  });
+  $("mcp").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-mcp-del]"); if (!b) return;
+    if (!b.classList.contains("warn")) { b.classList.add("warn"); b.setAttribute("aria-label", "Tap again to remove"); setTimeout(() => { b.classList.remove("warn"); }, 2500); return; }
+    b.disabled = true;
+    try { await act({ type: "mcp-remove", name: b.dataset.mcpDel }); toast(`Removed ${b.dataset.mcpDel}.`); } catch (err) { toast(friendly(err), "err"); b.disabled = false; }
+  });
 }
 
 // ---------- settings ----------

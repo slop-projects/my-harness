@@ -111,6 +111,7 @@ switch (cmd) {
         lastSync = Date.now();
         try { await scan(); for (const e of syncVault()) say(e); } catch (e) { say(`vault sync failed: ${e}`); }
         try { for (const e of [...runSchedules(), ...autoResume()]) say(e); } catch (e) { say(`schedules failed: ${e}`); }
+        try { await (await import("./bank.ts")).bankTick(say); } catch (e) { say(`money import failed: ${e}`); }
       }
       const worked = await processOne(say);
       if (worked) lastSync = 0; // reflect finished tasks in the vault right away
