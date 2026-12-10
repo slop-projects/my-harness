@@ -344,3 +344,7 @@ on GitHub and Vercel redeploys it.
 Your private things stay out of git (see `.gitignore`): `data/` (Telegram token, database, logs, WhatsApp settings),
 `harness.config.json` (your vault path) and `memory/` (what it remembers about you). Someone who copies the repo
 signs in to their own Claude Code, Codex and Antigravity, sets up their own Telegram bot, and fills in the two example files.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

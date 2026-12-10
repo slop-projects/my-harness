@@ -4,5 +4,6 @@
   "type": "module",
   "description": "Personal agent manager that routes tasks across your Claude, ChatGPT (Codex) and Gemini subscriptions",
   "bin": { "h": "./bin/h" },
+  "license": "MIT",
   "engines": { "node": ">=23.6" }
 }
