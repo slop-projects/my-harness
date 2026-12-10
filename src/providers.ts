@@ -5,11 +5,11 @@ import { copyFileSync, readdirSync, mkdirSync, realpathSync, existsSync, mkdtemp
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { RUN_TIMEOUT_MIN } from "./config.ts";
-import { STAGE_ROOT, canSaveMemory } from "./staging.ts";
+import { canSaveMemory } from "./staging.ts";
 
 export type Outcome = "ok" | "limit" | "error" | "timeout";
 export type RunResult = { outcome: Outcome; text: string; sessionId?: string; resetAt?: number };
-export type RunOpts = { prompt: string; context: string; cwd: string; resumeSession?: string; model?: string; profile?: string | null };
+export type RunOpts = { prompt: string; context: string; cwd: string; resumeSession?: string; model?: string; profile?: string | null; stage?: string };
 
 /** Claude Code settings for "make" tasks: shell commands run in Claude's OS sandbox, which can only write the
  *  project folder (and temp), and only reach package/asset hosts. Only these tools are pre-approved. */
@@ -22,9 +22,10 @@ export const MAKE_SETTINGS = {
 };
 
 /** The only folder outside the task folder agents may write: their memory drop folders (see staging.ts). */
-const DROP = () => { mkdirSync(STAGE_ROOT, { recursive: true }); return realpathSync(STAGE_ROOT); };
-// Write access to the memory drop folder, only for runs that may save memory.
-const dropArgs = (profile: string | null | undefined, flag: string) => (canSaveMemory(profile) ? [flag, DROP()] : []);
+// Write access to this run's own memory drop folder (data/agent-memory/task-N), never the whole drop area,
+// and only for runs that may save memory.
+const dropDir = (o: RunOpts) => (o.stage && canSaveMemory(o.profile) && existsSync(o.stage) ? realpathSync(o.stage) : null);
+const dropArgs = (o: RunOpts, flag: string) => { const d = dropDir(o); return d ? [flag, d] : []; };
 
 export type Provider = {
   name: "claude" | "codex" | "gemini";
@@ -100,7 +101,7 @@ export const claude: Provider = {
     // "triage" runs (classifying someone else's messages) get no tools, no MCP servers and no skills: they can only read the prompt and answer.
     const args = o.profile === "triage"
       ? ["-p", "--output-format", "json", "--permission-mode", "default", "--tools", "", "--strict-mcp-config", "--disable-slash-commands"]
-      : ["-p", "--output-format", "json", "--permission-mode", "acceptEdits", ...dropArgs(o.profile, "--add-dir")];
+      : ["-p", "--output-format", "json", "--permission-mode", "acceptEdits", ...dropArgs(o, "--add-dir")];
     if (o.model) args.push("--model", o.model);
     if (o.profile === "make") args.push("--settings", JSON.stringify(MAKE_SETTINGS));
     if (o.resumeSession) args.push("--resume", o.resumeSession);
@@ -125,7 +126,7 @@ export const codex: Provider = {
   async run(o) {
     const dir = mkdtempSync(join(tmpdir(), "harness-codex-"));
     const last = join(dir, "last.txt");
-    const base = ["--json", "--skip-git-repo-check", "-s", "workspace-write", ...dropArgs(o.profile, "--add-dir"), "-o", last];
+    const base = ["--json", "--skip-git-repo-check", "-s", "workspace-write", ...dropArgs(o, "--add-dir"), "-o", last];
     if (o.model) base.push("-m", o.model);
     // Make tasks need npm: let the sandbox reach the network (writes stay confined to the project folder).
     if (o.profile === "make") base.push("-c", "sandbox_workspace_write.network_access=true");
@@ -198,7 +199,7 @@ export const gemini: Provider = {
     // auto-approved, anything riskier is refused; --add-dir lets it write the vault's Harness/ folder.
     // agy treats symlinked paths (/tmp → /private/tmp) as outside the workspace, so use real paths.
     const real = (d: string) => (existsSync(d) ? realpathSync(d) : d);
-    const cwd = real(o.cwd), mem = canSaveMemory(o.profile) ? DROP() : null;
+    const cwd = real(o.cwd), mem = dropDir(o);
     // Per-run permission rules (never saved): file writes only in the task folder and the memory drop folder.
     // Shell commands stay blocked, so say so up front and name the working folder explicitly.
     const note = `(Working folder: ${cwd}. "This folder" means the working folder. Use your file tools; shell commands are not available in this run.)`;

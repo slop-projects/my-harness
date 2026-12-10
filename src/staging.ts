@@ -7,7 +7,7 @@
 //
 // Why: Claude Code refuses writes to paths with "~" (iCloud's vault path has "iCloud~md~obsidian"),
 // and one gatekeeper is safer anyway: only .md files, only those two folders, size-capped, secrets scrubbed.
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { basename, join, resolve, sep } from "node:path";
 import { DATA_DIR, MEMORY_DIR, VAULT_HARNESS } from "./config.ts";
 import { redact, remember } from "./memory.ts";
@@ -39,17 +39,20 @@ function writeMemoryFile(path: string, content: string): boolean {
   return true;
 }
 
-/** File everything agents left in any drop folder into memory, then clear the drop folders. */
-export function importStaged(): string[] {
-  if (!existsSync(STAGE_ROOT)) return [];
+// Real files and folders only: a symlink planted in a drop folder could otherwise pull in a file from anywhere.
+const isFile = (p: string) => existsSync(p) && lstatSync(p).isFile();
+const isDir = (p: string) => existsSync(p) && lstatSync(p).isDirectory();
+
+/** File what one task's agent left in its own drop folder into memory, then clear that folder. */
+export function importStaged(taskId: number): string[] {
   const log: string[] = [];
   const index = join(MEMORY_DIR, "MEMORY.md");
-  for (const task of readdirSync(STAGE_ROOT)) {
+  for (const task of [`task-${taskId}`]) {
     const dir = join(STAGE_ROOT, task);
-    if (!statSync(dir).isDirectory()) continue;
+    if (!isDir(dir)) continue;
     try {
       const factsFile = join(dir, FACTS);
-      if (existsSync(factsFile)) {
+      if (isFile(factsFile)) {
         let known = readFileSync(index, "utf8");
         for (const raw of readFileSync(factsFile, "utf8").split("\n")) {
           const line = redact(raw.replace(/^\s*[-*]\s*/, "").trim()).slice(0, 300);
@@ -61,10 +64,10 @@ export function importStaged(): string[] {
       }
       for (const sub of SUBDIRS) {
         const from = join(dir, sub);
-        if (!existsSync(from)) continue;
+        if (!isDir(from)) continue;
         for (const f of readdirSync(from)) {
           const src = join(from, f);
-          if (!f.endsWith(".md") || !statSync(src).isFile()) continue;
+          if (!f.endsWith(".md") || !isFile(src)) continue;
           if (statSync(src).size > MAX_BYTES) { log.push(`skipped ${sub}/${f}: too large`); continue; }
           const name = basename(f).replace(/[\\/:*?"<>|#^[\]]/g, " ").replace(/\s+/g, " ").replace(/^[.\s]+/, "").trim();
           if (!name || name === ".md") continue;
