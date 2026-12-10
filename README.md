@@ -19,11 +19,12 @@ lets you chat with it from your phone over Telegram.
 | Gemini | `agy -p` (Antigravity CLI) | research, quick questions and watching videos, to save Claude limits |
 | GitHub Copilot *(new)* | `copilot -p` (Copilot CLI, works on Copilot Free) | backup for everything; can edit files |
 | Cursor *(new)* | `cursor-agent -p` (Cursor CLI) | backup; answers and suggested changes only |
-| Grok *(new)* | `grok -p` (Grok Build, SuperGrok or X Premium+) | backup for research and writing; answers only |
+| Grok *(new)* | `grok -p` (Grok Build, SuperGrok or X Premium+) | only when you pick it with `--via grok`; answers only |
 | Ollama *(new, free)* | `ollama run` (models on your Mac: DeepSeek, Llama, Qwen, Gemma…) | last resort, or your only one if you pay for none; answers only |
 
 The four marked *new* haven't been confirmed by testers yet. They only get a task when the first three are busy,
-benched or not set up, or when you pick one with `--via`. Ollama only uses models you've already downloaded, so a
+benched or not set up, or when you pick one with `--via`. Grok only runs when you pick it, and messages from other
+people (WhatsApp, videos) are never handed to Copilot, Cursor or Grok. Ollama only uses models you've already downloaded, so a
 task never starts a multi-gigabyte download.
 
 It only drives the official CLIs, signed in to your own accounts. It never reads or copies their login tokens.

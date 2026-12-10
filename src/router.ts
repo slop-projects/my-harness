@@ -2,6 +2,7 @@
 // Order matters: the first ready provider not on cooldown wins, the rest are fallbacks.
 import { cooldownUntil } from "./db.ts";
 import { PROVIDERS, readiness, type Provider } from "./providers.ts";
+import { UNTRUSTED_PROFILES } from "./staging.ts";
 
 export type Kind = "code" | "research" | "writing" | "quick" | "media";
 
@@ -15,13 +16,14 @@ const RULES: [Kind, RegExp][] = [
 ];
 
 /** Preferred provider order per kind of task. The newer ones come after the first three, so they pick up
- *  work when those are busy, benched or not set up (and right away for anyone who only has them). */
+ *  work when those are busy, benched or not set up (and right away for anyone who only has them).
+ *  Grok is left out: its headless tool permissions aren't confirmed yet, so it only runs when you pick it. */
 const PREFERENCE: Record<Kind, Provider["name"][]> = {
-  code: ["claude", "codex", "gemini", "copilot", "cursor", "grok", "ollama"],     // Claude Code is strongest at multi-file work; Codex is a solid backup
-  media: ["claude", "codex", "gemini", "copilot", "cursor", "grok", "ollama"],    // your Remotion/ffmpeg skills live in Claude Code
-  research: ["gemini", "claude", "codex", "grok", "copilot", "cursor", "ollama"], // Gemini has big context + Google search grounding, saves Claude limits
-  writing: ["claude", "gemini", "codex", "grok", "copilot", "cursor", "ollama"],
-  quick: ["gemini", "codex", "claude", "grok", "copilot", "ollama", "cursor"],    // keep small jobs off your Claude limit
+  code: ["claude", "codex", "gemini", "copilot", "cursor", "ollama"],     // Claude Code is strongest at multi-file work; Codex is a solid backup
+  media: ["claude", "codex", "gemini", "copilot", "cursor", "ollama"],    // your Remotion/ffmpeg skills live in Claude Code
+  research: ["gemini", "claude", "codex", "copilot", "cursor", "ollama"], // Gemini has big context + Google search grounding, saves Claude limits
+  writing: ["claude", "gemini", "codex", "copilot", "cursor", "ollama"],
+  quick: ["gemini", "codex", "claude", "copilot", "ollama", "cursor"],    // keep small jobs off your Claude limit
 };
 
 export function classifyKind(prompt: string): Kind {
@@ -35,7 +37,10 @@ export function route(kind: Kind, forced?: string | null, profile?: string | nul
   // Building videos/games needs shell commands, which only Claude (sandboxed) and Codex (sandboxed) can run headless.
   // Watching: Gemini first (strong at images, spares your Claude limit); all three can read the frames.
   // The newer subscriptions aren't offered for either yet: they can't run sandboxed builds or are untested with images.
-  const names = forced ? [forced] : profile === "make" ? ["claude", "codex"] : profile === "watch" ? ["gemini", "claude", "codex"] : PREFERENCE[kind];
+  // Runs driven by other people's words (WhatsApp, videos, triage) stay on the providers with enforced
+  // restrictions, plus Ollama, which has no tools at all. A forced pick can't widen that.
+  const safe = (n: string) => !UNTRUSTED_PROFILES.has(profile ?? "") || ["claude", "codex", "gemini", "ollama"].includes(n);
+  const names = (forced ? [forced] : profile === "make" ? ["claude", "codex"] : profile === "watch" ? ["gemini", "claude", "codex"] : PREFERENCE[kind]).filter(safe);
   const order = names.map((n) => {
     const p = PROVIDERS.find((x) => x.name === n)!;
     const r = readiness(p);
