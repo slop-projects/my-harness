@@ -93,6 +93,7 @@ switch (cmd) {
     console.log(`Orrery running — checking the queue every ${POLL_SECONDS}s (Ctrl+C to stop)`);
     const say = (m: string) => console.log(new Date().toLocaleTimeString(), m);
     const { scan } = await import("./tracker.ts");
+    const { refreshLimits, scanUsage } = await import("./usage.ts");
     const { syncVault, vaultInfo } = await import("./vault.ts");
     const { runSchedules, autoResume, ensureSchedulesFile, SCHEDULES_FILE } = await import("./schedule.ts");
     ensureSchedulesFile();
@@ -109,7 +110,7 @@ switch (cmd) {
     for (;;) {
       if (Date.now() - lastSync > VAULT_SYNC_SECONDS * 1000) {
         lastSync = Date.now();
-        try { await scan(); for (const e of syncVault()) say(e); } catch (e) { say(`vault sync failed: ${e}`); }
+        try { await scan(); await scanUsage(); void refreshLimits(); for (const e of syncVault()) say(e); } catch (e) { say(`vault sync failed: ${e}`); }
         try { for (const e of [...runSchedules(), ...autoResume()]) say(e); } catch (e) { say(`schedules failed: ${e}`); }
         try { await (await import("./bank.ts")).bankTick(say); } catch (e) { say(`money import failed: ${e}`); }
       }

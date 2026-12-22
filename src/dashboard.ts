@@ -15,6 +15,7 @@ import { PRESETS, addServer, checkSpec, mcpStatus, removeServer } from "./mcp.ts
 import { PROVIDERS, ollamaModels, readiness } from "./providers.ts";
 import { listSkills, skillRequestPrompt, skillUses } from "./skills.ts";
 import { activity, getSession, openWork, projectLabel, renameProject, scan, summary } from "./tracker.ts";
+import { refreshLimits, scanUsage, usage } from "./usage.ts";
 import { syncVault } from "./vault.ts";
 import { wake } from "./wake.ts";
 
@@ -23,7 +24,7 @@ export const RANGES = [1, 7, 14, 30] as const;
 
 const tilde = (p: string) => p.split(homedir()).join("~");
 let scanning: Promise<unknown> | null = null;
-export const rescan = () => (scanning ??= scan().then(() => syncVault()).finally(() => (scanning = null)));
+export const rescan = () => (scanning ??= scan().then(() => { void refreshLimits(2 * 60e3); return scanUsage(); }).then(() => syncVault()).finally(() => (scanning = null)));
 
 // Models the page offers when you long-press a subscription. Names are what each CLI's --model accepts.
 export const MODELS: Record<string, { id: string; label: string; note: string }[]> = {
@@ -96,6 +97,7 @@ export function snapshot() {
     drafts,
     open: openWork().slice(0, 40).map((o) => ({ ...o, root: o.root && tilde(o.root), session: o.session && slim(o.session) })),
     activity: activity(30),
+    usage: usage(),
     money: readMoney().sort((a, b) => b.at - a.at).slice(0, 500).map(({ ext: _e, ...e }) => e),
     bank: bankStatus(),
     mcp: { ...mcpStatus(), servers: mcpStatus().servers.map((x) => ({ ...x, target: tilde(x.target) })), presets: PRESETS.map((p) => ({ ...p, args: p.args?.map(tilde) })) },
