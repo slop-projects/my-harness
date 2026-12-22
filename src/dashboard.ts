@@ -14,7 +14,7 @@ import { addTask, cooldownUntil, listTasks, updateTask } from "./db.ts";
 import { PRESETS, addServer, checkSpec, mcpStatus, removeServer } from "./mcp.ts";
 import { PROVIDERS, ollamaModels, readiness } from "./providers.ts";
 import { listSkills, skillRequestPrompt, skillUses } from "./skills.ts";
-import { getSession, projectLabel, renameProject, scan, summary } from "./tracker.ts";
+import { activity, getSession, openWork, projectLabel, renameProject, scan, summary } from "./tracker.ts";
 import { syncVault } from "./vault.ts";
 import { wake } from "./wake.ts";
 
@@ -94,6 +94,8 @@ export function snapshot() {
     at: Date.now(),
     models: modelsFor(),
     drafts,
+    open: openWork().slice(0, 40).map((o) => ({ ...o, root: o.root && tilde(o.root), session: o.session && slim(o.session) })),
+    activity: activity(30),
     money: readMoney().sort((a, b) => b.at - a.at).slice(0, 500).map(({ ext: _e, ...e }) => e),
     bank: bankStatus(),
     mcp: { ...mcpStatus(), servers: mcpStatus().servers.map((x) => ({ ...x, target: tilde(x.target) })), presets: PRESETS.map((p) => ({ ...p, args: p.args?.map(tilde) })) },

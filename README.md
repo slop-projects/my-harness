@@ -107,6 +107,8 @@ The dashboard only listens on 127.0.0.1, and its buttons need a token that chang
 Tap **Orrery ▾** in the top left to switch pages:
 
 - **Home:** send a task. Tap a subscription to use it; hold it (or tap it again) to pick a model, such as Opus or Sonnet.
+  Below it, **Open work** lists each project that still needs you: a session that stopped, files not committed, commits
+  not pushed, or a repo that exists only on this Mac. **Sessions per day** shows which subscription did the work.
 - **Unfinished, Queue, Finished, Drafts:** sessions that stopped, tasks waiting or running, tasks that are done
   (open one to read the answer), and anything left unfinished for over a month.
 - **Projects** (tap the pencil to rename one) and **Sessions**.
@@ -381,6 +383,8 @@ Your private things stay out of git (see `.gitignore`): `data/` (Telegram token,
 signs in to their own Claude Code, Codex and Antigravity, sets up their own Telegram bot, and fills in the two example files.
 
 ## Testing it
+
+Working on the code? `npm test` runs the automated tests. They use a temporary folder, never your real data.
 
 Tried it? Fill in a [tester report](https://github.com/slop-projects/my-harness/issues/new?template=tester-report.yml),
 even if it's just "the install broke at step 2".

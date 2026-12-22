@@ -44,6 +44,12 @@ CREATE TABLE IF NOT EXISTS git_projects (
   last_subject TEXT,
   scanned_at  INTEGER
 );
+-- Kept apart from git_projects so an older Orrery that's still running can keep writing its seven columns.
+CREATE TABLE IF NOT EXISTS git_backup (
+  root     TEXT PRIMARY KEY,
+  unpushed INTEGER,               -- commits on any local branch that no remote has
+  remote   INTEGER                -- 0 = no remote, so this Mac holds the only copy
+);
 `);
 
 export type Session = {
@@ -292,16 +298,28 @@ export async function scan(log: (m: string) => void = () => {}): Promise<{ index
 
 function scanGit() {
   const roots = (db.prepare("SELECT DISTINCT project FROM sessions WHERE project IS NOT NULL").all() as { project: string }[]).map((r) => r.project);
-  const put = db.prepare("INSERT OR REPLACE INTO git_projects VALUES (?, ?, ?, ?, ?, ?, ?)");
-  for (const root of roots) {
-    if (!existsSync(join(root, ".git"))) continue;
-    const g = (...a: string[]) => spawnSync("git", ["-C", root, ...a], { encoding: "utf8" }).stdout.trim();
-    const branch = g("branch", "--show-current");
-    const dirty = g("status", "--porcelain").split("\n").filter(Boolean).length;
-    const commits = g("log", "--all", "--since=7.days", "--oneline").split("\n").filter(Boolean).length;
-    const [at, ...subj] = g("log", "-1", "--format=%at %s").split(" ");
-    put.run(root, branch, dirty, commits, at ? Number(at) * 1000 : null, subj.join(" ") || null, Date.now());
-  }
+  for (const root of roots) if (existsSync(join(root, ".git"))) saveGit(root);
+}
+
+/** What git says about one repo right now. Read-only, and never touches the network. */
+export function gitState(root: string) {
+  const g = (...a: string[]) => spawnSync("git", ["-C", root, ...a], { encoding: "utf8" }).stdout.trim();
+  const count = (t: string) => t.split("\n").filter(Boolean).length;
+  const [at, ...subj] = g("log", "-1", "--format=%at %s").split(" ");
+  const remote = !!g("remote");
+  return {
+    branch: g("branch", "--show-current"), dirty: count(g("status", "--porcelain")),
+    commits_7d: count(g("log", "--all", "--since=7.days", "--oneline")),
+    last_commit: at ? Number(at) * 1000 : null, last_subject: subj.join(" ") || null,
+    remote, unpushed: remote ? Number(g("rev-list", "--count", "--branches", "--not", "--remotes")) || 0 : 0,
+  };
+}
+
+export function saveGit(root: string) {
+  const s = gitState(root);
+  db.prepare("INSERT OR REPLACE INTO git_projects VALUES (?, ?, ?, ?, ?, ?, ?)")
+    .run(root, s.branch, s.dirty, s.commits_7d, s.last_commit, s.last_subject, Date.now());
+  db.prepare("INSERT OR REPLACE INTO git_backup VALUES (?, ?, ?)").run(root, s.unpushed, s.remote ? 1 : 0);
 }
 
 // ---------- queries for the CLI and dashboard ----------
@@ -326,7 +344,10 @@ export function projectLabel(root: string | null): string {
   if (!root) return "Unknown folder";
   const named = projectNames()[root];
   if (named) return named;
-  if (SCRATCH_RE.test(root)) return "No-folder sessions";
+  if (SCRATCH_RE.test(root)) {
+    const inside = /\/scratch-\d{4}-\d\d-\d\d-[^/]+\/([^/]+)$/.exec(root); // a project made inside a no-folder session
+    return inside ? title(inside[1]) : "No-folder sessions";
+  }
   if (/\/OpenBot\/Agents\//.test(root)) return "OpenBot agents";
   if (root.startsWith("/private/tmp") || root.startsWith("/tmp") || root.includes("/data/agent-memory/") || root.endsWith("/data/inbox-work")) return "Scratch and temp";
   const made = /\/Harness Projects\/\d{4}-\d\d-\d\d (\w+) (.+)$/.exec(root);
@@ -364,6 +385,52 @@ export function summary(days = 30): { projects: ProjectSummary[]; unfinished: Se
     (s.state === "limit" || s.state === "error" || s.state === "stopped" || (s.state === "open" && Date.now() - s.last_activity > 15 * 60e3)) &&
     s.source !== "harness" && (!s.cwd || latestInCwd.get(s.cwd) === s.last_activity));
   return { projects: [...byLabel.values()].sort((a, b) => b.last_activity - a.last_activity), unfinished, recent: rows.filter((s) => s.source !== "harness").slice(0, 40) };
+}
+
+export type OpenWork = {
+  label: string; root: string | null; last_activity: number;
+  session: Session | null; more: number;             // the newest unfinished session, and how many others there are
+  dirty: number; unpushed: number; remote: boolean | null; // remote: null = not a git repo
+};
+
+/** Everything still open, one row per project: sessions that stopped in the last month, uncommitted files,
+ *  commits that aren't pushed, and repos with no copy outside this Mac. Doesn't depend on the page's date range. */
+export function openWork(): OpenWork[] {
+  const out = new Map<string, OpenWork>();
+  const row = (label: string, root: string | null, at: number) => {
+    const o = out.get(label) ?? { label, root, last_activity: 0, session: null, more: 0, dirty: 0, unpushed: 0, remote: null };
+    o.last_activity = Math.max(o.last_activity, at); out.set(label, o);
+    return o;
+  };
+  for (const s of summary(30).unfinished) {
+    const o = row(projectLabel(s.project), s.project, s.last_activity);
+    if (o.session) o.more++; else o.session = s;
+  }
+  const seen = new Map((db.prepare("SELECT project, MAX(last_activity) AS at FROM sessions WHERE project IS NOT NULL GROUP BY project").all() as { project: string; at: number }[]).map((r) => [r.project, r.at]));
+  const repos = db.prepare("SELECT g.root, g.dirty, b.unpushed, b.remote FROM git_projects g JOIN git_backup b ON b.root = g.root").all() as { root: string; dirty: number; unpushed: number; remote: number }[];
+  for (const r of repos) {
+    if (!r.dirty && !r.unpushed && r.remote) continue;
+    if (!existsSync(join(r.root, ".git"))) continue; // deleted since the last scan
+    const o = row(projectLabel(r.root), r.root, seen.get(r.root) ?? 0);
+    o.root = r.root; o.dirty += r.dirty; o.unpushed += r.unpushed; o.remote = o.remote === false ? false : !!r.remote;
+  }
+  return [...out.values()].sort((a, b) => Number(!!b.session) - Number(!!a.session) || b.last_activity - a.last_activity);
+}
+
+export type Day = { day: string; claude: number; codex: number; gemini: number };
+
+/** Sessions per calendar day on this Mac's clock, oldest first. A session counts once, on the day it was last active. */
+export function activity(days = 30): Day[] {
+  const key = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const start = new Date(); start.setHours(0, 0, 0, 0); start.setDate(start.getDate() - (days - 1));
+  const out = new Map<string, Day>();
+  for (let i = 0; i < days; i++) { // step with setDate so clock changes can't skip or repeat a day
+    const d = new Date(start); d.setDate(start.getDate() + i);
+    out.set(key(d), { day: key(d), claude: 0, codex: 0, gemini: 0 });
+  }
+  const rows = db.prepare("SELECT source, last_activity FROM sessions WHERE last_activity >= ? AND source IN ('claude','codex','gemini')").all(start.getTime()) as { source: "claude" | "codex" | "gemini"; last_activity: number }[];
+  for (const r of rows) { const d = out.get(key(new Date(r.last_activity))); if (d) d[r.source]++; }
+  return [...out.values()];
 }
 
 export function getSession(idOrPrefix: string): Session | undefined {

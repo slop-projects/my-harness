@@ -249,7 +249,7 @@ A graphite-and-slate night with one steel-blue light, three planet hues for prov
 
 **Brand register.** A content column of 1200px plus `clamp(18px, 4vw, 56px)` side padding, centred; the sticky nav and footer share the column. The hero is a two-column grid (1fr pitch, 1.15fr orrery canvas) at min(820px, 100svh minus 70px). Sections open with `clamp(72px, 12vh, 140px)` of top space and a head capped at 640px. The day timeline is a 92px time column, a 1px rail, a beat column and a fragment column. At 920px the hero stacks with the orrery first, the timeline drops to two columns, and the terminal and phone stack with a vertical dashed link; at 640px everything is one column and the nav keeps only the GitHub icon and the dashboard pill.
 
-**Product register.** The top bar deliberately spans the full viewport width with the logo-menu at the far left and the status, day-range and rescan controls at the right (an owner decision; it is not aligned to the content grid). Page content sits in a 1180px column, centred. Home is a centred stack: orb (150px), h1, a 780px composer, summary, glance chips, then "Working now" at the same 780px. Inner pages use a head row and full-width panels of rows; Money splits 1.5fr / 1fr above 860px. At 640px rows stack their side cluster beneath the title, tables become labelled blocks, and secondary top-bar text hides.
+**Product register.** The top bar deliberately spans the full viewport width with the logo-menu at the far left and the status, day-range and rescan controls at the right (an owner decision; it is not aligned to the content grid). Page content sits in a 1180px column, centred. Home is a centred stack: orb (150px), h1, a 780px composer, summary, glance chips, then "Working now" at the same 780px, then Open work and Sessions per day (side by side at 1180px from 1080px wide, stacked at 780px below that). Inner pages use a head row and full-width panels of rows; Money splits 1.5fr / 1fr above 860px. At 640px rows stack their side cluster beneath the title, tables become labelled blocks, and secondary top-bar text hides.
 
 Rhythm: 8, 12 and 16px gaps between controls; rows pad 14px by 20px; panels and cards pad 14 to 22px. Safe-area insets are respected at top and bottom on both surfaces.
 
@@ -332,6 +332,7 @@ A 1px line-strong rail with an ice overlay that scales to the scroll position th
 
 ### Do:
 - **Do** keep every surface on night (#0A0B0C) with chalk text, and let ice be the single accent.
+- **Do** use the chart steps for filled bars: Claude `oklch(0.66 0.135 50)`, ChatGPT `oklch(0.695 0.115 168)`, Gemini `oklch(0.62 0.15 275)`. They are the provider hues a step darker, so large fills pass contrast and colour-blind checks on a panel. Stack them in that order with 2px gaps, and keep the legend, tooltip and table.
 - **Do** colour providers only through `data-p` and `--pc` with the three OKLCH tokens, mixing tints with `color-mix(in oklab, ...)`.
 - **Do** set dynamic visuals through CSSOM (`style.setProperty`) or canvas; the CSP forbids inline style and script.
 - **Do** self-host every font and asset; no third-party origins, no build step, no npm dependencies.
