@@ -112,6 +112,9 @@ Tap **Orrery ▾** in the top left to switch pages:
 - **Unfinished, Queue, Finished, Drafts:** sessions that stopped, tasks waiting or running, tasks that are done
   (open one to read the answer), and anything left unfinished for over a month.
 - **Projects** (tap the pencil to rename one) and **Sessions**.
+- **Usage:** the tokens your agents used on this Mac and what they would have cost through the API, by day, model and
+  project, next to how full each plan is. The dollar figure is an estimate at list prices, not a bill. Prices live at the
+  top of `src/usage.ts`; a model that isn't listed there shows "No price" instead of a guess. Gemini doesn't log its tokens.
 - **Money:** a ledger of money in and out per business. Fill it in yourself, or turn on automatic import (see [Money import](#money-import)).
 - **Add-ons:** teach a new skill and see which connections are set up.
 - **Settings:** background (Night, Snow, Stars, Aurora, Rain, Fireflies), default model per subscription, Calm mode.
