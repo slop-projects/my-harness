@@ -375,6 +375,12 @@ code { font-family: var(--mono); font-size: 12.5px; background: var(--coal); pad
 .sheet button[aria-checked="true"] { color: var(--chalk); }
 .sheet button[aria-checked="true"] .i { opacity: 1; }
 
+/* Six columns: closer together, and Plan limits moves below before the cost column would be cut off. */
+@media (min-width: 641px) {
+  .tight :is(th, td) { padding-inline: 10px; }
+  .tight :is(th, td):first-child { padding-left: 20px; } .tight :is(th, td):last-child { padding-right: 20px; }
+}
+@media (max-width: 1000px) { #useGrid { grid-template-columns: 1fr; } }
 @media (max-width: 860px) {
   .money-grid { grid-template-columns: 1fr; }
 }
@@ -567,7 +573,7 @@ html.calm *, html.calm *::before, html.calm *::after { animation-duration: .01ms
       <div class="money-grid gap" id="useGrid">
         <div>
           <div class="panel chart usd"><h3>API cost per day <small class="dim" id="useDays"></small></h3><div id="useChart"></div></div>
-          <div class="panel gap"><h3>By model</h3><div class="scroll all"><table><thead><tr><th>Model</th><th class="n">Requests</th><th class="n">Input</th><th class="n">Cache</th><th class="n">Output</th><th class="n">API cost</th></tr></thead><tbody id="useModels"></tbody></table></div></div>
+          <div class="panel gap"><h3>By model</h3><div class="scroll all"><table class="tight"><thead><tr><th>Model</th><th class="n">Requests</th><th class="n">Input</th><th class="n">Cache</th><th class="n">Output</th><th class="n">API cost</th></tr></thead><tbody id="useModels"></tbody></table></div></div>
         </div>
         <div>
           <div class="panel"><h3>Plan limits</h3><div class="limits" id="useLimits"></div></div>
